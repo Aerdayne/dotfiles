@@ -1,5 +1,5 @@
 #!/bin/sh
-PATH=/opt/homebrew/bin:/usr/local/bin:$PATH
+PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
 
 herdr=$(command -v herdr) || {
   echo "herdr isn't installed: brew install herdr" >&2
@@ -12,5 +12,5 @@ if [ -n "$window" ]; then
   exec yabai -m window --focus "$window"
 fi
 
-set -- -T herdr -o window.dynamic_title=false -e env -u TMUX -u TMUX_PANE "$herdr"
+set -- -T herdr -o window.dynamic_title=false -e env -u TMUX -u TMUX_PANE "PATH=$PATH" "$herdr"
 alacritty msg create-window "$@" 2>/dev/null || open -na Alacritty --args "$@"

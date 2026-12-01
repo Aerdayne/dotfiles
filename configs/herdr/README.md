@@ -21,9 +21,10 @@ The keys follow tmux's here, with ⌃Z as the prefix:
 - ⌃Z ? lists every key, and so does Hyper + Space while the herdr window is in front
 - ⌃Z D opens gitui over the panes in the focused pane's folder; quitting it brings the layout back
 
-The tab row sits below the panes, as tmux's bar did. Its right side shows the Claude 5-hour and weekly usage and when each resets, from the status line's
-cache, refreshed every minute (`usage.sh`); it hides when the tab row is too narrow. `gitui.sh` and `usage.sh` set
-their own `PATH`, because the herdr server starts with the system's bare one.
+Popups get the `PATH` the herdr server started with, and a window opened by Hyper + H starts with the system's
+bare one. So `open-window.sh` starts herdr with Homebrew's folders added to that. It doesn't pass the shell's full
+`PATH`: the shells in the panes would then put the system's folders before mise's and `~/.local/bin`. A change
+here applies once the herdr server starts again.
 
 Each Claude agent in the sidebar shows its task (the terminal title Claude Code sets), then a bar of its context
 against the point where it compacts, the size, and the model and effort. The size is green, yellow from 250k
