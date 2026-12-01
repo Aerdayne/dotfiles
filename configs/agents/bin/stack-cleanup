@@ -184,6 +184,26 @@ run() {
       fi
     fi
   done
+
+  now=$(date +%s)
+  for network in $(docker network ls -q --no-trunc --filter label=com.docker.compose.project 2>/dev/null); do
+    info=$(docker network inspect -f '{{.Created.Unix}} {{.Name}} (project {{index .Labels "com.docker.compose.project"}})' "$network" 2>/dev/null) || continue
+    created=${info%% *}
+    name=${info#* }
+    users=$(docker ps -aq --filter "network=$network" --filter "network=${name%% *}") || continue
+    if [ -n "$users" ]; then
+      continue
+    elif [ $((now - created)) -lt $((quiet_minutes * 60)) ]; then
+      echo "keep network $name: created in the last $quiet_minutes minutes"
+    elif [ "$mode" = show ]; then
+      echo "remove network $name: no container uses it"
+    elif error=$(docker network rm "$network" 2>&1 >/dev/null); then
+      echo "removed network $name: no container uses it"
+    else
+      echo "failed to remove network $name: $(printf '%s\n' "$error" | head -n1)"
+    fi
+  done
+
   if [ "$mode" = apply ] && [ -f "$seen" ]; then
     sort -u "$seen" >"$seen.tmp" && mv "$seen.tmp" "$seen"
   fi

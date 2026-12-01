@@ -38,7 +38,9 @@ whose worktree was deleted is stopped at once and removed with its volumes after
 evidence the folder was a git worktree: an earlier run saw it as one (recorded in `~/.cache/stack-cleanup/seen`),
 or its repository still lists it. Every other stack is kept: a main checkout, a folder outside git, a submodule,
 a folder that vanished without that evidence, a project name once used by a main checkout, and containers
-without a full folder path (other machines, dev containers). Both harnesses run `stack-cleanup --auto` when a
+without a full folder path (other machines, dev containers). A compose network that no container uses (running,
+stopped or only created) is removed once it is 2 hours old; networks hold no data, and compose creates them
+again when a stack starts. Both harnesses run `stack-cleanup --auto` when a
 session starts (`claude/settings.json`, `codex/hooks.json`); it runs in the background at most once every 15
 minutes and logs what it stopped, removed or failed to change in `~/.cache/stack-cleanup/log`. `stack-cleanup`
 on its own shows what it would do and changes nothing; `--apply` does it now.
