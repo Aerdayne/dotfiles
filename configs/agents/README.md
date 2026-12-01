@@ -1,86 +1,90 @@
 # Agents
 
-Instructions, skills and settings for coding agents (Claude Code and Codex) that apply to every project.
+Instructions, skills and settings for Claude Code and Codex that apply to every project.
 
-- `AGENTS.md` is linked to `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`, so both load it in every session.
-  It stays short, because every line is read in every session. Claude Code reads `AGENTS.md` only inside
-  projects; its user-level file is still `~/.claude/CLAUDE.md`.
-- `skills/` holds one folder per skill, linked into `~/.claude/skills/` and `~/.agents/skills/`. In Claude Code
-  a user skill hides a project skill with the same name, so names should be specific.
+- `AGENTS.md` is linked to `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`. Every session reads all of it, so it
+  stays short.
+- `skills/` holds one folder per skill, linked into `~/.claude/skills/` and `~/.agents/skills/`. In Claude Code a
+  user skill hides a project skill with the same name, so names are specific.
 - `claude/agents/` holds Claude Code subagents, linked into `~/.claude/agents/`. `reviewer` reviews a finished
-  change against its request and can only read. A project's own subagent with the same name wins.
-- `claude/settings.json` and `claude/statusline.sh` are linked to `~/.claude/`. Changes Claude Code makes to its
-  settings (from `/config`, `/model` or a plugin install) show up here as a diff to keep or revert. Settings that
-  belong to one machine or one employer, such as auto mode rules, go in
-  `/Library/Application Support/ClaudeCode/managed-settings.json` instead (it needs admin rights); Claude Code
-  reads auto mode rules only from user, managed or `--settings` files, never from a project. The commit hook
-  refuses this file while it contains auto mode rules or a path inside a home folder.
-- Both harnesses ask before a force-push and before `--no-verify` (which skips a repository's git hooks), even
-  when an agent ignores AGENTS.md. In Claude Code, `claude/hooks/ask-first.sh` catches the flags in any
-  position, bundled short flags such as `-fu`, `--mirror` and `+` refspecs, and also asks before reading `.env`
-  files (example and template files are allowed). It can't see into scripts or git aliases. In Codex,
-  `codex/ask-first.rules` (linked into `~/.codex/rules/`) only matches the start of a command, so
-  `git push origin main --force` is not caught; Codex hooks can't ask, only block. With the base setting
-  `approvals_reviewer = "auto_review"`, Codex sends these prompts to its reviewer agent instead of the user: it
-  lets a high-risk command run only when the conversation shows enough authorization from the user, and
-  otherwise refuses, after which Codex asks in the chat. `approvals_reviewer = "user"` sends every approval
-  prompt to the user instead.
-- `codex/config.toml` holds Codex's base settings. Codex keeps its own state in `~/.codex/config.toml` (trusted
-  projects with absolute paths, plugins, hook hashes, MCP servers), so that file can't be a link:
-  `codex/apply-config.py` writes only the base keys into it and prints what it changed. `--dry-run` shows the
-  changes without writing.
+  change against its request and can only read. A project's subagent with the same name wins.
+- `claude/settings.json` and `claude/statusline.sh` are linked into `~/.claude/`. `/config`, `/model`, `/effort`
+  and plugin installs write to this file, so their changes show up here as a diff to keep or revert. Settings for
+  one machine or employer, such as auto mode rules, go in
+  `/Library/Application Support/ClaudeCode/managed-settings.json` (admin rights), since Claude Code reads auto mode
+  rules only from user, managed or `--settings` files. The commit hook refuses this file while it holds auto mode
+  rules or a path inside a home folder.
+- `codex/config.toml` holds Codex's base settings. Codex keeps its own state in `~/.codex/config.toml`, so that
+  file can't be a link: `codex/apply-config.py` writes only the base keys into it and prints what changed
+  (`--dry-run` only shows).
+- `specs/` holds specs for work not built yet.
 
-`bin/stack-cleanup`, linked to `~/.local/bin/`, cleans up Docker Compose stacks that agents leave behind in git
-worktrees. When in doubt it keeps a stack: losing ongoing work costs more than a stack left running. A stack in
-a worktree is stopped, with its data kept, only when no process uses the worktree as its current folder and
-nothing changed for 2 hours: no file in the worktree, no git index or HEAD update, no container start. A stack
-whose worktree was deleted is stopped at once and removed with its volumes after 7 days, and only when there is
-evidence the folder was a git worktree: an earlier run saw it as one (recorded in `~/.cache/stack-cleanup/seen`),
-or its repository still lists it. Every other stack is kept: a main checkout, a folder outside git, a submodule,
-a folder that vanished without that evidence, a project name once used by a main checkout, and containers
-without a full folder path (other machines, dev containers). A compose network that no container uses (running,
-stopped or only created) is removed once it is 2 hours old; networks hold no data, and compose creates them
-again when a stack starts. Both harnesses run `stack-cleanup --auto` when a
-session starts (`claude/settings.json`, `codex/hooks.json`); it runs in the background at most once every 15
-minutes and logs what it stopped, removed or failed to change in `~/.cache/stack-cleanup/log`. `stack-cleanup`
-on its own shows what it would do and changes nothing; `--apply` does it now.
-Codex asks once in `/hooks` before trusting a new hook.
+Project knowledge (conventions, architecture, tickets, setup scripts) belongs in each project's repository, and the
+project wins when it disagrees with this folder. Nothing employer-specific goes here: the repository is public.
 
-`agent-box.sh` turns a fresh Debian or Ubuntu machine (a VM or a sandbox) into an agent box: Docker with compose,
-gh, gitleaks (pinned and checksum-checked), mise with Node, Codex and Claude Code, then a clone of this
-repository and `install.sh`. Run it as a user with sudo, and again at any time to bring the box up to date:
-`curl -fsSL https://raw.githubusercontent.com/Aerdayne/dotfiles/master/configs/agents/agent-box.sh | sh`. A
-project's own toolchain, services and secrets come from that project's setup scripts, not from here. To work on
-the box from herdr on the Mac, run `herdr machine add <ssh host>` in a terminal there (`<name>@orb` for an
-OrbStack machine; create it with `orb create --isolated --isolate-network`, since an ordinary OrbStack machine
-can read and write the Mac's home folder, run Mac commands and reach the Mac's network services): it asks once to install the Mac's herdr version on the box, starts herdr's server there and
-adds the box to the sidebar, so its panes keep running when the Mac disconnects.
+## Install
 
-Each account gets its own folders. `claude` and `codex` (fish functions in
-`configs/fish/conf.d/03_agent_accounts.fish`) use the git account of the repository they start in (see
-`configs/git`): personal uses `~/.claude` and `~/.codex`, and another account, say work, uses `~/.claude-work`
-and `~/.codex-work`. Each account then keeps its own login, history, memory, plugins and limits. The first start
-for a new account creates its folders and runs `install.sh`, which links the same setup into every
-`~/.claude-*` and `~/.codex-*` folder; sign in there once (`/login`, `codex login`). Setting `CLAUDE_CONFIG_DIR`
-or `CODEX_HOME` yourself overrides the choice. The status line shows the account and reads that account's
-usage. On a machine the employer provides, use only its account.
+`install.sh` is plain shell: on a fresh machine or in a sandbox, clone the repository and run it. `./install` runs
+it as part of the full Mac setup. It links the setup into `~/.claude`, `~/.codex` and every `~/.claude-*` and
+`~/.codex-*` folder, renames files that aren't links yet to `*.before-dotfiles`, and removes broken links left by a
+renamed or deleted skill. It needs Python 3 for the Codex settings and jq for the status line.
 
-Project knowledge (conventions, architecture, tickets, plans, setup scripts) belongs to each project's
-repository, and the project wins when it disagrees with this folder. Nothing employer-specific goes here: the
-repository is public.
+## Accounts
 
-`configs/agents/install.sh` makes the links. It's plain shell with no dotbot, so in a sandbox or on a fresh
-machine, cloning the repository and running it is enough. Python 3 applies the Codex settings and jq runs the
-status line; the script says when either is missing. `./install` runs the same script as part of the full Mac
-setup. Existing files that aren't links yet are renamed with the suffix `.before-dotfiles`, and broken links left
-by a renamed or deleted skill are removed.
+`claude` and `codex` (fish functions in `configs/fish/conf.d/03_agent_accounts.fish`) use the git account of the
+repository they start in (see `configs/git`): personal uses `~/.claude` and `~/.codex`, an account such as work
+uses `~/.claude-work` and `~/.codex-work`, each with its own login, history, memory, plugins and limits. The first
+start for a new account creates its folders and runs `install.sh`; sign in there once (`/login`, `codex login`).
+Setting `CLAUDE_CONFIG_DIR` or `CODEX_HOME` overrides the choice. On an employer's machine, use only its account.
 
-The status line needs jq. It shows the model and effort, the folder and branch, the pull request, context use,
-the 5-hour and weekly limits with their resets, a gateway spend limit when there is one, the prompt cache, and
-the session's cost at API list prices (what it would cost on the API, not what a subscription is charged),
-changed lines and duration. Claude Code doesn't pass the amount spent on usage
-credits to status line scripts, so the script reads it in the background from the address Claude Code's `/usage`
-command uses. That address is undocumented and may change, so this is best effort: at most one request every
-5 minutes across all sessions, a 30-minute pause after a failure, and the answer cached in
-`~/.cache/claude-statusline/`. It reads the Claude Code login token (macOS Keychain or
+## Asking first
+
+Both harnesses ask before a force-push and before `--no-verify`, even when an agent ignores `AGENTS.md`.
+
+- Claude Code: `claude/hooks/ask-first.sh` catches the flags in any position, including `-fu`, `--mirror` and `+`
+  refspecs, and asks before reading `.env` files other than examples. It can't see into scripts or git aliases.
+- Codex: `codex/ask-first.rules` matches only the start of a command, so `git push origin main --force` isn't
+  caught. With the base setting `approvals_reviewer = "auto_review"`, Codex's reviewer agent answers these prompts
+  and refuses unless the conversation shows the user asked for it; Codex then asks in the chat.
+  `approvals_reviewer = "user"` sends every prompt to the user.
+
+## Stack cleanup
+
+`bin/stack-cleanup` (linked into `~/.local/bin/`) cleans up Docker Compose stacks that agents leave in git
+worktrees. When in doubt it keeps a stack.
+
+- A stack in a worktree is stopped, data kept, after 2 hours with no process in the worktree and no change to its
+  files, its git index or HEAD, or its containers.
+- A stack whose worktree was deleted is stopped at once and removed with its volumes after 7 days, if an earlier
+  run saw the folder as a worktree (`~/.cache/stack-cleanup/seen`) or its repository still lists it.
+- Every other stack is kept: main checkouts, folders outside git, submodules, project names once used by a main
+  checkout, and containers without a full folder path (other machines, dev containers).
+- A compose network that no container uses is removed after 2 hours; compose recreates it when needed.
+
+Both harnesses run `stack-cleanup --auto` at session start: in the background, at most every 15 minutes, logging to
+`~/.cache/stack-cleanup/log`. Codex asks once in `/hooks` before trusting it. `stack-cleanup` alone shows what it
+would do; `--apply` does it.
+
+## Agent boxes
+
+`agent-box.sh` turns a fresh Debian or Ubuntu machine into an agent box: Docker with compose, gh, gitleaks (pinned
+and checksum-checked), mise with Node, Codex and Claude Code, this repository and `install.sh`. Run it as a user
+with sudo, and again to update:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Aerdayne/dotfiles/master/configs/agents/agent-box.sh | sh
+```
+
+A project's toolchain, services and secrets come from its own setup scripts. `herdr machine add <ssh host>`, run in
+a terminal on the Mac, asks once to install herdr on the box and adds it to herdr's sidebar; its panes keep running
+when the Mac disconnects. An ordinary OrbStack machine can read the Mac's home folder, run Mac commands and reach
+its network services; `orb create --isolated --isolate-network` blocks all three.
+
+## Status line
+
+It shows the account, model and effort, folder and branch, pull request, context use, the 5-hour and weekly limits,
+a gateway spend limit, the prompt cache, the session's cost at API list prices (not what a subscription pays),
+changed lines and duration. Claude Code doesn't give status line scripts the amount spent on usage credits, so the
+script reads it from the undocumented address `/usage` uses: at most once every 5 minutes, with a 30-minute pause
+after a failure, cached in `~/.cache/claude-statusline/`. It reads the Claude Code login token (macOS Keychain or
 `~/.claude/.credentials.json`) and sends it only to `api.anthropic.com`.
