@@ -119,6 +119,8 @@
   (full test runs, wide searches), and for review by an agent that hasn't seen the work. Do small lookups, and
   anything that needs this conversation's context, directly. Ask subagents for short summaries, and keep
   decisions in the main session.
+- In Claude Code, hand a slice of an agreed spec to the `implementer` subagent, and review its diff before
+  committing.
 - A subagent brief must be self-contained: absolute paths, the exact worktree, the relevant rules quoted,
   forbidden operations (git writes and stash included), test timeouts, done criteria and the report format.
   Assumptions in a brief may be wrong: tell the agent to stop and report when the code disagrees with them.

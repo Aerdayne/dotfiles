@@ -7,8 +7,9 @@ Instructions, skills and settings for Claude Code and Codex that apply to every 
 - `skills/` holds one folder per skill, linked into `~/.claude/skills/` and `~/.agents/skills/`. In Claude Code a
   user skill hides a project skill with the same name, so names are specific.
 - `claude/agents/` holds Claude Code subagents, linked into `~/.claude/agents/`. `reviewer` reviews a finished
-  change against its request and can only read; `researcher` runs one workstream of the researching skill. Both
-  run on Opus. A project's subagent with the same name wins.
+  change against its request and can only read, and `researcher` runs one workstream of the researching skill;
+  both run on Opus. `implementer` builds one slice of an agreed spec test-first and doesn't commit; it runs on
+  Sonnet at medium effort. A project's subagent with the same name wins.
 - `claude/settings.json` and `claude/statusline.sh` are linked into `~/.claude/`. `/config`, `/model`, `/effort`,
   `/autocompact` and plugin installs write to this file, so their changes show up here as a diff to keep or revert.
   Settings for one machine or employer, such as auto mode rules, go in
