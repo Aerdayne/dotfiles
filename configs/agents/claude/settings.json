@@ -47,19 +47,10 @@
     "padding": 0
   },
   "enabledPlugins": {
-    "caveman@caveman": true,
     "datadog@claude-plugins-official": true,
     "figma@claude-plugins-official": true,
     "swift-lsp@claude-plugins-official": true,
     "clangd-lsp@claude-plugins-official": true
-  },
-  "extraKnownMarketplaces": {
-    "caveman": {
-      "source": {
-        "source": "github",
-        "repo": "JuliusBrussee/caveman"
-      }
-    }
   },
   "cleanupPeriodDays": 365,
   "tui": "default",
