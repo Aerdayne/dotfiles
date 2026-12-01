@@ -17,7 +17,7 @@ The keys follow tmux's here, with ⌃Z as the prefix:
 - ⌃Z F (or W) opens navigate mode: there, plain U H J K move focus, ↑ ↓ pick a workspace, Enter opens it
   and Esc leaves (the "navigation" section of ⌃Z ?). ⌃Z G jumps to any agent or terminal
 - ⌃Z T (or B) shows or hides the sidebar, ⌃Z Z zooms the pane, ⌃Z [ starts copy mode (V selects, Y copies)
-- ⌃Z ? lists every key
+- ⌃Z ? lists every key, and so does Hyper + Space while the herdr window is in front
 
 The settings screen (⌃Z S) writes to `config.toml`, which is linked from here. The Claude Code and Codex
 integrations, which report each agent's state, are installed with `herdr integration install claude` and

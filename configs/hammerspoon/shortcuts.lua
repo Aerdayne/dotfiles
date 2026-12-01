@@ -483,6 +483,96 @@ local function tmuxGroups()
     }
 end
 
+-- herdr ------------------------------------------------------------------------------------------
+
+local HERDR = "/opt/homebrew/bin/herdr"
+local HERDR_SKIP = {
+    prefix = true, type = true, key = true, command = true, description = true, width = true, height = true,
+    tabs = true, workspaces = true, agents = true, remote_image_paste = true,
+}
+local HERDR_LABELS = {
+    help = "List every key", detach = "Detach, herdr keeps running", workspace_picker = "Navigate mode",
+    open_notification_target = "Go to the pane behind the notification", ["goto"] = "Jump to any agent or terminal",
+    new_worktree = "New workspace on a git worktree", edit_scrollback = "Open the scrollback in an editor",
+    split_vertical = "Split to the right", split_horizontal = "Split downwards", zoom = "Zoom the pane",
+    toggle_sidebar = "Show or hide the sidebar", switch_tab = "Go to tab", switch_workspace = "Go to workspace",
+    focus_agent = "Focus agent", navigate_workspace_up = "Previous workspace", navigate_workspace_down = "Next workspace",
+}
+
+local function herdrValues(text)
+    local values = {}
+    for value in (text:gsub("%s+#.*$", "")):gmatch('"([^"]*)"') do
+        if value ~= "" then table.insert(values, value) end
+    end
+    return values
+end
+
+local function herdrKeymap()
+    local order, keys, inKeys = {}, {}, false
+    local prefix = "ctrl+b"
+    local output, ok = hs.execute(HERDR .. " --default-config 2>/dev/null")
+    for line in (ok and output or ""):gmatch("[^\n]+") do
+        if line:match("^%[") then inKeys = line:match("^%[keys%]") ~= nil end
+        local name, value = line:match("^#%s*([%w_]+)%s*=%s*(.+)$")
+        if inKeys and name and not HERDR_SKIP[name] and not keys[name] then
+            table.insert(order, name)
+            keys[name] = herdrValues(value)
+        end
+    end
+    inKeys = false
+    for _, line in ipairs(readLines(HOME .. "/.config/herdr/config.toml")) do
+        if line:match("^%s*%[") then inKeys = line:match("^%s*%[keys%]") ~= nil end
+        local name, value = line:match("^%s*([%w_]+)%s*=%s*(.+)$")
+        if inKeys and name == "prefix" then
+            prefix = herdrValues(value)[1] or prefix
+        elseif inKeys and name and not HERDR_SKIP[name] then
+            if not keys[name] then table.insert(order, name) end
+            keys[name] = herdrValues(value)
+        end
+    end
+    return prefix, order, keys
+end
+
+local function herdrKey(text)
+    local parts = {}
+    for part in text:gmatch("[^+]+") do table.insert(parts, part) end
+    local key = table.remove(parts)
+    local afterPrefix = parts[1] == "prefix"
+    if afterPrefix then table.remove(parts, 1) end
+    key = key == "minus" and "-" or key:gsub("%.%.", "–")
+    return combo(parts, key), afterPrefix
+end
+
+local function herdrGroups()
+    local prefix, order, keys = herdrKeymap()
+    local after, plain, navigate = {}, {}, {}
+    for _, name in ipairs(order) do
+        local isNavigate = name:match("^navigate_") ~= nil
+        local label = HERDR_LABELS[name] or (name:gsub("^navigate_", "focus_"):gsub("_", " "):gsub("^%l", string.upper))
+        for _, value in ipairs(keys[name]) do
+            local shown, afterPrefix = herdrKey(value)
+            local rows = isNavigate and navigate or (afterPrefix and after or plain)
+            table.insert(rows, { keys = { shown }, label = label })
+        end
+    end
+    table.insert(navigate, { keys = { "↩" }, label = "Open the workspace" })
+    table.insert(navigate, { keys = { "⎋" }, label = "Leave navigate mode" })
+    local copy = {
+        { keys = { "V", "Space" }, label = "Start a selection" },
+        { keys = { "Y", "↩" }, label = "Copy the selection" },
+        { keys = { "/", "?" }, label = "Search forward or backward" },
+        { keys = { "Q", "⎋" }, label = "Leave copy mode" },
+    }
+    table.insert(after, { keys = { "[" }, label = "Copy mode" })
+    local prefixShown = herdrKey(prefix)
+    return {
+        { title = "After " .. prefixShown, rows = after },
+        { title = "No prefix", rows = plain },
+        { title = "Navigate mode", rows = navigate },
+        { title = "Copy mode", rows = copy },
+    }
+end
+
 -- Alacritty and VS Code config -------------------------------------------------------------------
 
 -- Escape sequences Alacritty sends for its bindings, by what they do in the shell
@@ -748,7 +838,14 @@ local function groupsFor(app)
     if bundleID == "com.microsoft.VSCode" then add("app", "config", "keybindings.json", { { title = "Your keybindings", rows = vscodeRows() } }) end
     if bundleID == "org.alacritty" then add("app", "config", "alacritty.toml", { { title = "Your bindings", rows = alacrittyRows() } }) end
     add("app", "app", nil, (menuCache[cacheKey(app)] or {}).groups)
-    if TERMINALS[bundleID] then add("app", "tmux", "tmux", tmuxGroups()) end
+    if TERMINALS[bundleID] then
+        local window = app:focusedWindow()
+        if window and window:title() == "herdr" then
+            add("app", "tmux", "herdr", herdrGroups())
+        else
+            add("app", "tmux", "tmux", tmuxGroups())
+        end
+    end
     local windowGroups = skhdGroups(name:lower())
     if windowGroups then
         add("everywhere", "wm", "yabai/skhd", windowGroups)
@@ -758,7 +855,7 @@ local function groupsFor(app)
     add("everywhere", "mac", "macOS", { { title = "System", rows = systemRows() } })
     return list
 end
-M.groupsFor, M.readMenus = groupsFor, readMenus -- for testing from the `hs` command line
+M.groupsFor, M.readMenus, M.herdrGroups = groupsFor, readMenus, herdrGroups -- for testing from the `hs` command line
 
 -- Gruvbox, like the k9s skin; titles are coloured by where the group comes from, and the panel is
 -- slightly see-through
