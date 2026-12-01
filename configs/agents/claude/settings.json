@@ -9,7 +9,7 @@
     "defaultMode": "auto"
   },
   "model": "opus",
-  "autoCompactWindow": 300000,
+  "autoCompactWindow": 400000,
   "env": {
     "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet"
   },

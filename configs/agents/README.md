@@ -41,7 +41,7 @@ Setting `CLAUDE_CONFIG_DIR` or `CODEX_HOME` overrides the choice. On an employer
 
 ## Models and context
 
-Every turn re-reads the whole conversation, so sessions compact at 300k tokens instead of near 1M. For one longer
+Every turn re-reads the whole conversation, so sessions compact at 400k tokens instead of near 1M. For one longer
 session, start it with `claude --autocompact 600k`. The status line and herdr's sidebar measure context against
 the compaction point from the settings; they can't see `--autocompact`, so such a session shows more than 100%.
 Before compacting, `claude/hooks/compact-instructions.md` tells the summary what to keep. Subagents run on Sonnet
