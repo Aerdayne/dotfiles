@@ -64,15 +64,17 @@ if ! command -v jq >/dev/null 2>&1; then
   exit 0
 fi
 
+settings=$(cat "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json" 2>/dev/null || echo '{}')
+compact_at=$(printf '%s' "$input" | jq -r --argjson settings "$settings" \
+  --arg window "${CLAUDE_CODE_AUTO_COMPACT_WINDOW:-}" '
+  (.context_window.context_window_size // 1000000) as $size
+  | [($window | tonumber?) // $settings.modelSettings[.model.id // ""].autoCompactWindow
+      // $settings.autoCompactWindow // $size, $size] | min')
+
 if [ -n "${HERDR_PANE_ID:-}" ] && [ -n "${HERDR_SOCKET_PATH:-}" ]; then
-  herdr_report=$(printf '%s' "$input" | jq -r \
-    --slurpfile settings "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json" \
-    --arg window "${CLAUDE_CODE_AUTO_COMPACT_WINDOW:-}" '
+  herdr_report=$(printf '%s' "$input" | jq -r --argjson compact_at "$compact_at" '
     (.context_window.current_usage | if . == null then null
       else (.input_tokens // 0) + (.cache_creation_input_tokens // 0) + (.cache_read_input_tokens // 0) end) as $used
-    | (.context_window.context_window_size // 1000000) as $size
-    | ([($window | tonumber?) // $settings[0].modelSettings[.model.id // ""].autoCompactWindow
-        // $settings[0].autoCompactWindow // $size, $size] | min) as $compact_at
     | (if $used == null then 0 else ([[($used / $compact_at * 10) | round, 0] | max, 10] | min) end) as $filled
     | [
         ((.model.display_name // "" | ascii_downcase | split(" ") | .[0] // "")
@@ -115,7 +117,8 @@ if [ -f "$usage_file" ] && [ "$(age "$usage_file")" -lt 3600 ]; then
   usage=$(cat "$usage_file")
 fi
 
-printf '%s' "$input" | jq -r --arg branch "$branch" --arg account "$account" --argjson usage "$usage" '
+printf '%s' "$input" | jq -r --arg branch "$branch" --arg account "$account" --argjson usage "$usage" \
+  --argjson compact_at "$compact_at" '
   def mix($a; $b; $t): [range(0; 3) as $i | ($a[$i] + ($b[$i] - $a[$i]) * $t) | round];
   def grad($x; $mid; $top): (if $x >= $mid then mix([215, 195, 125]; [225, 150, 150]; ([($x - $mid) / ($top - $mid), 1] | min))
       else mix([150, 210, 150]; [215, 195, 125]; ([$x, 0] | max) / $mid) end) as $c
@@ -174,12 +177,12 @@ printf '%s' "$input" | jq -r --arg branch "$branch" --arg account "$account" --a
 
     ([
       (.context_window | if . == null or .used_percentage == null then null
-        else (.used_percentage | round) as $p
-          | (.current_usage | if . == null then null
+        else (.current_usage | if . == null then null
               else ((.input_tokens // 0) + (.cache_creation_input_tokens // 0) + (.cache_read_input_tokens // 0)) end) as $used
+          | (if $used then ($used / $compact_at * 100 | round) else (.used_percentage | round) end) as $p
           | (if $used then grad($used; 250000; 400000) else color($p) end) as $fg
           | bar($p; $fg) + " " + $fg + "\($p)%" + plain
-            + (if $used and .context_window_size then " " + dim("\($used | thousands) of \(.context_window_size | thousands)") else "" end)
+            + (if $used then " " + dim("\($used | thousands) of \($compact_at | thousands)") else "" end)
         end),
       (.rate_limits.five_hour | limit("5h")),
       (.rate_limits.seven_day | limit("week")),
