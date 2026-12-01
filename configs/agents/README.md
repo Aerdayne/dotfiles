@@ -7,7 +7,8 @@ Instructions, skills and settings for Claude Code and Codex that apply to every 
 - `skills/` holds one folder per skill, linked into `~/.claude/skills/` and `~/.agents/skills/`. In Claude Code a
   user skill hides a project skill with the same name, so names are specific.
 - `claude/agents/` holds Claude Code subagents, linked into `~/.claude/agents/`. `reviewer` reviews a finished
-  change against its request and can only read, on Opus. A project's subagent with the same name wins.
+  change against its request and can only read; `researcher` runs one workstream of the researching skill. Both
+  run on Opus. A project's subagent with the same name wins.
 - `claude/settings.json` and `claude/statusline.sh` are linked into `~/.claude/`. `/config`, `/model`, `/effort`,
   `/autocompact` and plugin installs write to this file, so their changes show up here as a diff to keep or revert.
   Settings for one machine or employer, such as auto mode rules, go in
@@ -42,9 +43,8 @@ Setting `CLAUDE_CONFIG_DIR` or `CODEX_HOME` overrides the choice. On an employer
 Every turn re-reads the whole conversation, so sessions compact at 300k tokens instead of near 1M. For one longer
 session, start it with `claude --autocompact 600k`. The status line and herdr's sidebar measure context against
 the compaction point from the settings; they can't see `--autocompact`, so such a session shows more than 100%.
-Before compacting, `claude/hooks/compact-instructions.md` tells
-the summary what to keep. Subagents run on Sonnet unless their definition names a model; forks and the built-in
-Explore and Plan agents keep the session's model.
+Before compacting, `claude/hooks/compact-instructions.md` tells the summary what to keep. Subagents run on Sonnet
+unless their definition names a model; forks and the built-in Explore and Plan agents keep the session's model.
 
 ## Asking first
 

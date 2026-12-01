@@ -31,7 +31,8 @@ approve the plan first.
 
 - Split the work by question, so workstreams don't overlap and each can finish on its own, for example: what
   exists, how it is used, what the research says, what the alternatives are.
-- Run independent workstreams in parallel as subagents. Each brief names the workstream's question, its
+- Run independent workstreams in parallel as subagents; in Claude Code, use the `researcher` subagent when it
+  exists. Each brief names the workstream's question, its
   sources, the findings file to write, and asks for a summary of at most about 400 words back with the path.
 - Keep the data each workstream used in `sources/<name>/`, with the scripts that produced it, so every
   number can be recomputed.
