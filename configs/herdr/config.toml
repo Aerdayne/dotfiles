@@ -12,21 +12,20 @@ delivery = "herdr"
 
 [ui.sidebar.agents]
 rows = [
-  ["state_icon", "machine", "workspace", "tab"],
-  ["terminal_title_stripped"],
-  ["agent"],
+  ["state_icon", "agent", "terminal_title_stripped"],
+  ["machine", { token = "workspace", rules = [{ equals = "~", hide = true }] }, "tab"],
 ]
 
 [ui.sidebar.agents.rows_by_agent]
 claude = [
-  ["state_icon", "machine", "workspace", "tab"],
-  ["terminal_title_stripped"],
+  ["state_icon", "terminal_title_stripped"],
   [
-    { token = "$model", rules = [{ starts_with = "opus", fg = "#d3869b" }, { starts_with = "sonnet", fg = "#83a598" }, { starts_with = "haiku", fg = "#8ec07c" }, { starts_with = "fable", fg = "#fe8019" }] },
-    { token = "$context", dim = true },
+    { token = "$context", fg = "#96d296" },
     { token = "$context_warn", fg = "#d7c37d" },
-    { token = "$context_high", fg = "#e19696", bold = true },
+    { token = "$context_high", fg = "#e19696" },
+    { token = "$model", dim = true },
   ],
+  ["machine", { token = "workspace", rules = [{ equals = "~", hide = true }] }, "tab"],
 ]
 
 [keys]
@@ -53,7 +52,7 @@ workspace_picker = ["prefix+f", "prefix+w"]
 [[keys.command]]
 key = "prefix+d"
 type = "popup"
-command = "gitui"
+command = "$HOME/.config/herdr/popup.sh git"
 description = "git (gitui)"
 width = "90%"
 height = "90%"
@@ -61,7 +60,7 @@ height = "90%"
 [[keys.command]]
 key = "prefix+enter"
 type = "popup"
-command = "exec fish"
+command = "$HOME/.config/herdr/popup.sh shell"
 description = "scratch shell"
 width = "80%"
 height = "80%"
@@ -69,7 +68,7 @@ height = "80%"
 [[keys.command]]
 key = "prefix+u"
 type = "popup"
-command = "$HOME/.config/herdr/usage.sh"
+command = "$HOME/.config/herdr/popup.sh usage"
 description = "Claude usage"
-width = "60%"
-height = "40%"
+width = 66
+height = 11

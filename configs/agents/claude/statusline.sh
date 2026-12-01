@@ -65,17 +65,25 @@ if ! command -v jq >/dev/null 2>&1; then
 fi
 
 if [ -n "${HERDR_PANE_ID:-}" ] && [ -n "${HERDR_SOCKET_PATH:-}" ]; then
-  herdr_report=$(printf '%s' "$input" | jq -r '
+  herdr_report=$(printf '%s' "$input" | jq -r \
+    --slurpfile settings "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json" \
+    --arg window "${CLAUDE_CODE_AUTO_COMPACT_WINDOW:-}" '
     (.context_window.current_usage | if . == null then null
       else (.input_tokens // 0) + (.cache_creation_input_tokens // 0) + (.cache_read_input_tokens // 0) end) as $used
+    | (.context_window.context_window_size // 1000000) as $size
+    | ([($window | tonumber?) // $settings[0].modelSettings[.model.id // ""].autoCompactWindow
+        // $settings[0].autoCompactWindow // $size, $size] | min) as $compact_at
+    | (if $used == null then 0 else ([[($used / $compact_at * 10) | round, 0] | max, 10] | min) end) as $filled
     | [
         ((.model.display_name // "" | ascii_downcase | split(" ") | .[0] // "")
           + (if .effort.level then " " + .effort.level else "" end)),
         (if $used == null then "" elif $used >= 400000 then "context_high" elif $used >= 250000 then "context_warn"
           else "context" end),
-        (if $used == null then "" else "\(($used / 1000) | round)k" end)
+        (if $used == null then ""
+          else ([range(0; $filled)] | map("━") | join("")) + ([range($filled; 10)] | map("─") | join(""))
+            + " \(($used / 1000) | round)k" end)
       ] | join("\t")')
-  if [ "$herdr_report" != "$(cat "$herdr_state" 2>/dev/null)" ]; then
+  if [ -n "$herdr_report" ] && [ "$herdr_report" != "$(cat "$herdr_state" 2>/dev/null)" ]; then
     mkdir -p "$cache_dir" && printf '%s' "$herdr_report" >"$herdr_state"
     model=$(printf '%s' "$herdr_report" | cut -f1)
     level=$(printf '%s' "$herdr_report" | cut -f2)
