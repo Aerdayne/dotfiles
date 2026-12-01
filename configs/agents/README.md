@@ -40,6 +40,12 @@ minutes and logs what it stopped, removed or failed to change in `~/.cache/stack
 on its own shows what it would do and changes nothing; `--apply` does it now.
 Codex asks once in `/hooks` before trusting a new hook.
 
+`agent-box.sh` turns a fresh Debian or Ubuntu machine (a VM or a sandbox) into an agent box: Docker with compose,
+gh, gitleaks (pinned and checksum-checked), mise with Node, Codex and Claude Code, then a clone of this
+repository and `install.sh`. Run it as a user with sudo, and again at any time to bring the box up to date:
+`curl -fsSL https://raw.githubusercontent.com/Aerdayne/dotfiles/master/configs/agents/agent-box.sh | sh`. A
+project's own toolchain, services and secrets come from that project's setup scripts, not from here.
+
 Project knowledge (conventions, architecture, tickets, plans, setup scripts) belongs to each project's
 repository, and the project wins when it disagrees with this folder. Nothing employer-specific goes here: the
 repository is public.
