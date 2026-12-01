@@ -21,7 +21,7 @@ The keys follow tmux's here, with ⌃Z as the prefix:
 - ⌃Z ? lists every key, and so does Hyper + Space while the herdr window is in front
 - ⌃Z D opens gitui over the panes in the focused pane's folder; quitting it brings the layout back
 
-The right of the tab row shows the Claude 5-hour and weekly usage and when each resets, from the status line's
+The tab row sits below the panes, as tmux's bar did. Its right side shows the Claude 5-hour and weekly usage and when each resets, from the status line's
 cache, refreshed every minute (`usage.sh`); it hides when the tab row is too narrow. `gitui.sh` and `usage.sh` set
 their own `PATH`, because the herdr server starts with the system's bare one.
 
