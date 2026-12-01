@@ -3,5 +3,6 @@
 if command --search --query tmux
   and status is-login
   and not set --query TMUX
+  and not set --query HERDR_PANE_ID
     ~/.tmux/scripts/restore-sessions.sh; or tmux new-session
 end
