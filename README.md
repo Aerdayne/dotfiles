@@ -1,6 +1,6 @@
 # Dotfiles
 
-MacOS setup for Apple Silicon MacBooks: fish, tmux and Alacritty in the terminal, yabai and skhd to tile windows, Hammerspoon for app shortcuts, and the firmware for a ZSA Moonlander keyboard. It's opinionated and not guaranteed to work on other machines.
+MacOS setup for Apple Silicon MacBooks: fish, tmux, herdr and Alacritty in the terminal, yabai and skhd to tile windows, Hammerspoon for app shortcuts, and the firmware for a ZSA Moonlander keyboard. It's opinionated and not guaranteed to work on other machines.
 
 ## Installing
 
@@ -29,6 +29,7 @@ The configs are symlinked into place from `configs/`, one folder per tool, so ed
 - [Agents](configs/agents/README.md): instructions, skills and settings for Claude Code and Codex
 - [yabai](configs/yabai/README.md): window management, its helper scripts, and what to do after it updates
 - [Hammerspoon](configs/hammerspoon/README.md): app launchers and the keyboard shortcut overlay
+- [herdr](configs/herdr/README.md): the window for coding agents and its keys
 - [Moonlander](configs/moonlander/README.md): building and flashing the keyboard's firmware
 
 Commits to this repository are checked for secrets first: `./install` points git at `.githooks/`, whose `pre-commit` runs gitleaks (from the Brewfile) on the staged changes and refuses the commit if it finds a key or token. It also refuses the Claude Code settings file while it contains auto mode rules or a path inside a home folder.

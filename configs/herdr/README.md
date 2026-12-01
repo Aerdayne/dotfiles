@@ -12,7 +12,8 @@ The keys follow tmux's here, with ⌃Z as the prefix:
 
 - ⌥U ⌥H ⌥J ⌥K move between panes, and on to the next window at the edge, as in tmux
 - ⌃Z V splits to the right, ⌃Z H splits downwards, ⌃Z X closes the pane
-- ⌃Z ⇧U ⇧H ⇧J ⇧K resize the pane
+- ⌃Z R enters resize mode: H and L change the width, J and K the height (herdr fixes these keys), Esc ends
+  it; ⌃Z ⇧U ⇧H ⇧J ⇧K resize one step, as in tmux
 - ⌃Z C opens a tab; ⌃N and ⌃P switch tabs
 - ⌃Z F (or W) opens navigate mode: there, plain U H J K move focus, ↑ ↓ pick a workspace, Enter opens it
   and Esc leaves (the "navigation" section of ⌃Z ?). ⌃Z G jumps to any agent or terminal
