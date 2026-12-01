@@ -44,6 +44,11 @@ for _, launcher in ipairs(launchers) do
   shortcuts.add("Open or hide app", hyper, launcher[1], launcher[2])
 end
 
+hs.hotkey.bind(hyper, "h", function()
+  hs.task.new(os.getenv("HOME") .. "/.config/herdr/open-window.sh", nil):start()
+end)
+shortcuts.add("Open or hide app", hyper, "h", "herdr window")
+
 -- Hyper + Space shows the keyboard shortcuts of the focused app (see shortcuts.lua). Space is under
 -- the left thumb, so it pairs easily with a Hyper key on the right hand.
 shortcuts.start(hyper, "space")

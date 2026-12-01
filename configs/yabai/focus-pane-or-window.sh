@@ -7,17 +7,27 @@
 # Usage: focus-pane-or-window.sh west|south|north|east
 
 case "$1" in
-    west) flag=-L edge=left ;;
-    south) flag=-D edge=bottom ;;
-    north) flag=-U edge=top ;;
-    east) flag=-R edge=right ;;
+    west) flag=-L edge=left direction=left ;;
+    south) flag=-D edge=bottom direction=down ;;
+    north) flag=-U edge=top direction=up ;;
+    east) flag=-R edge=right direction=right ;;
     *)
         echo "usage: $0 west|south|north|east" >&2
         exit 1
         ;;
 esac
 
-session="$(yabai -m query --windows --window | jq -r '.title | split(":")[0]')"
+title="$(yabai -m query --windows --window | jq -r '.title')"
+if [ "$title" = herdr ]; then
+    if [ "$(herdr pane edges --current 2>/dev/null | jq -r ".result.edges.$direction")" = false ]; then
+        herdr pane focus --current --direction "$direction" >/dev/null
+    else
+        yabai -m window --focus "$1"
+    fi
+    exit
+fi
+
+session="${title%%:*}"
 if tmux has-session -t "=$session" 2>/dev/null &&
     [ "$(tmux display-message -p -t "=$session:" "#{pane_at_$edge}")" = 0 ]; then
     tmux select-pane -t "=$session:" "$flag"

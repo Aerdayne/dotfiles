@@ -9,3 +9,24 @@ auto_switch = false
 
 [ui.toast]
 delivery = "herdr"
+
+[keys]
+prefix = "ctrl+z"
+split_vertical = "prefix+v"
+split_horizontal = "prefix+h"
+focus_pane_left = "prefix+left"
+focus_pane_down = "prefix+down"
+focus_pane_up = "prefix+up"
+focus_pane_right = "prefix+right"
+resize_pane_left = "prefix+shift+h"
+resize_pane_down = "prefix+shift+j"
+resize_pane_up = "prefix+shift+u"
+resize_pane_right = "prefix+shift+k"
+navigate_pane_left = "h"
+navigate_pane_down = "j"
+navigate_pane_up = "u"
+navigate_pane_right = "k"
+next_tab = ["ctrl+n", "prefix+n"]
+previous_tab = ["ctrl+p", "prefix+p"]
+toggle_sidebar = ["prefix+t", "prefix+b"]
+workspace_picker = ["prefix+f", "prefix+w"]

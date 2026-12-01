@@ -1,0 +1,23 @@
+# herdr
+
+herdr runs coding agents in panes like tmux does, and lists every agent with its state (working, waiting for
+you, done) in its sidebar.
+
+It gets its own Alacritty window titled "herdr", with no tmux underneath. Hyper + H opens that window or
+switches to it, and so does `herdr` typed in a tmux pane; `herdr` with arguments runs herdr itself.
+`open-window.sh` does both. Closing the window, or detaching with ⌃Z Q, leaves herdr and its agents running
+in the background; `herdr server stop` ends them.
+
+The keys follow tmux's here, with ⌃Z as the prefix:
+
+- ⌥U ⌥H ⌥J ⌥K move between panes, and on to the next window at the edge, as in tmux
+- ⌃Z V splits to the right, ⌃Z H splits downwards, ⌃Z X closes the pane
+- ⌃Z ⇧U ⇧H ⇧J ⇧K resize the pane
+- ⌃Z C opens a tab; ⌃N and ⌃P switch tabs
+- ⌃Z F (or W) picks a workspace, ⌃Z G jumps to any agent or terminal
+- ⌃Z T (or B) shows or hides the sidebar, ⌃Z Z zooms the pane, ⌃Z [ starts copy mode (V selects, Y copies)
+- ⌃Z ? lists every key
+
+The settings screen (⌃Z S) writes to `config.toml`, which is linked from here. The Claude Code and Codex
+integrations, which report each agent's state, are installed with `herdr integration install claude` and
+`herdr integration install codex`.
