@@ -50,6 +50,15 @@ repository and `install.sh`. Run it as a user with sudo, and again at any time t
 `curl -fsSL https://raw.githubusercontent.com/Aerdayne/dotfiles/master/configs/agents/agent-box.sh | sh`. A
 project's own toolchain, services and secrets come from that project's setup scripts, not from here.
 
+Each account gets its own folders. `claude` and `codex` (fish functions in
+`configs/fish/conf.d/03_agent_accounts.fish`) use the git account of the repository they start in (see
+`configs/git`): personal uses `~/.claude` and `~/.codex`, and another account, say work, uses `~/.claude-work`
+and `~/.codex-work`. Each account then keeps its own login, history, memory, plugins and limits. The first start
+for a new account creates its folders and runs `install.sh`, which links the same setup into every
+`~/.claude-*` and `~/.codex-*` folder; sign in there once (`/login`, `codex login`). Setting `CLAUDE_CONFIG_DIR`
+or `CODEX_HOME` yourself overrides the choice. The status line shows the account and reads that account's
+usage. On a machine the employer provides, use only its account.
+
 Project knowledge (conventions, architecture, tickets, plans, setup scripts) belongs to each project's
 repository, and the project wins when it disagrees with this folder. Nothing employer-specific goes here: the
 repository is public.

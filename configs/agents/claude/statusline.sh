@@ -1,5 +1,12 @@
 #!/bin/sh
-cache_dir=${XDG_CACHE_HOME:-$HOME/.cache}/claude-statusline
+suffix=""
+account=""
+if [ -n "${CLAUDE_CONFIG_DIR:-}" ]; then
+  suffix=-$(printf '%s' "$CLAUDE_CONFIG_DIR" | { shasum -a 256 2>/dev/null || sha256sum; } | cut -c1-8)
+  account=$(basename "$CLAUDE_CONFIG_DIR")
+  account=${account#.claude-}
+fi
+cache_dir=${XDG_CACHE_HOME:-$HOME/.cache}/claude-statusline$suffix
 usage_file=$cache_dir/usage.json
 
 age() {
@@ -17,9 +24,9 @@ refresh_usage() {
   [ "$(age "$cache_dir/attempt")" -ge 300 ] || return
   touch "$cache_dir/attempt"
   if command -v security >/dev/null 2>&1; then
-    credentials=$(security find-generic-password -s "Claude Code-credentials" -w 2>/dev/null)
+    credentials=$(security find-generic-password -s "Claude Code-credentials$suffix" -w 2>/dev/null)
   else
-    credentials=$(cat "$HOME/.claude/.credentials.json" 2>/dev/null)
+    credentials=$(cat "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/.credentials.json" 2>/dev/null)
   fi
   token=$(printf '%s' "$credentials" | jq -r '.claudeAiOauth.accessToken // empty' 2>/dev/null)
   if [ -n "$token" ] \
@@ -65,7 +72,7 @@ if [ -f "$usage_file" ] && [ "$(age "$usage_file")" -lt 3600 ]; then
   usage=$(cat "$usage_file")
 fi
 
-printf '%s' "$input" | jq -r --arg branch "$branch" --argjson usage "$usage" '
+printf '%s' "$input" | jq -r --arg branch "$branch" --arg account "$account" --argjson usage "$usage" '
   def mix($a; $b; $t): [range(0; 3) as $i | ($a[$i] + ($b[$i] - $a[$i]) * $t) | round];
   def grad($x; $mid; $top): (if $x >= $mid then mix([215, 195, 125]; [225, 150, 150]; ([($x - $mid) / ($top - $mid), 1] | min))
       else mix([150, 210, 150]; [215, 195, 125]; ([$x, 0] | max) / $mid) end) as $c
@@ -117,6 +124,7 @@ printf '%s' "$input" | jq -r --arg branch "$branch" --argjson usage "$usage" '
 
   | ([
       ([.model.display_name, .effort.level] | map(select(. != null)) | join(" ")),
+      (if $account != "" then $account else null end),
       (($dir | split("/") | last) + $worktree + (if $branch != "" then " @ " + $branch else "" end)),
       (if .pr then "PR \(.pr.number)" + (if .pr.review_state then " " + .pr.review_state else "" end) else null end)
     ] | parts),
