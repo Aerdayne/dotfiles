@@ -10,3 +10,8 @@
       command: '[ -x "$HOME/.local/bin/codex" ] || curl -fsSL https://chatgpt.com/codex/install.sh | sh'
     - description: Link the coding-agent setup
       command: configs/agents/install.sh
+    - description: Install herdr's scripts for Claude Code and Codex
+      command: >-
+        [ -f "$HOME/.claude/hooks/herdr-agent-state.sh" ] || ! command -v herdr >/dev/null
+        || { herdr integration install claude && herdr integration install codex
+        && git checkout -- configs/agents/claude/settings.json configs/agents/codex/hooks.json; }

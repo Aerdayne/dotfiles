@@ -8,6 +8,15 @@
             "command": "~/.local/bin/stack-cleanup --auto"
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ ! -f ~/.codex/herdr-agent-state.sh ] || bash ~/.codex/herdr-agent-state.sh session",
+            "timeout": 10
+          }
+        ]
       }
     ]
   }

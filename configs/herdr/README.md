@@ -20,6 +20,7 @@ The keys follow tmux's here, with ⌃Z as the prefix:
 - ⌃Z T (or B) shows or hides the sidebar, ⌃Z Z zooms the pane, ⌃Z [ starts copy mode (V selects, Y copies)
 - ⌃Z ? lists every key, and so does Hyper + Space while the herdr window is in front
 
-The settings screen (⌃Z S) writes to `config.toml`, which is linked from here. The Claude Code and Codex
-integrations, which report each agent's state, are installed with `herdr integration install claude` and
-`herdr integration install codex`.
+The settings screen (⌃Z S) writes to `config.toml`, which is linked from here. Claude Code and Codex report each
+agent's state to herdr through a session-start hook. The hook entries are in `configs/agents` with `~` paths;
+`./install` puts herdr's two scripts in place once (`herdr integration install`) and then restores those files,
+because herdr adds its own entries with full paths.
