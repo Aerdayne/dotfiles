@@ -1383,7 +1383,7 @@ function comboId(mods) {
   return (mods.has("fn") ? ["fn"] : []).concat(hyper ? ["hyper"] : MODS.filter((mod) => mods.has(mod))).join("+");
 }
 function comboLabel(id) {
-  if (id === "prefix") return "tmux " + kb.prefix.text;
+  if (id === "prefix") return kb.prefix.name + " " + kb.prefix.text;
   return id.split("+").map((mod) => ({ fn: "fn ", ctrl: "⌃", alt: "⌥", shift: "⇧", cmd: "⌘", hyper: "Hyper" })[mod]).join("");
 }
 const comboOrder = (id) => (COMBO_ORDER.includes(id) ? COMBO_ORDER.indexOf(id) : COMBO_ORDER.length);
@@ -1413,7 +1413,7 @@ function collectBindings(groups) {
   for (const [groupIndex, group] of groups.entries()) {
     if (group.source === "tmux" && group.title === "Copy mode") continue;
     const after = group.source === "tmux" && group.title.match(/^After (\S+)/);
-    if (after && !kb.prefix) kb.prefix = { text: after[1], ...parseKey(after[1]) };
+    if (after && !kb.prefix) kb.prefix = { text: after[1], name: groupTag(group) || "tmux", ...parseKey(after[1]) };
     for (const row of group.rows) {
       for (const alternative of row.keys) {
         if (alternative.length !== 1) continue;
@@ -1587,7 +1587,7 @@ function setupBoard(keyboard, groups, appTitle) {
   }));
   const sources = [...new Set(kb.bindings.map((binding) => binding.source))].sort((a, b) => RANK[a] - RANK[b]);
   boardKey.replaceChildren(
-    ...sources.map((source) => { const item = node("span", "s-" + source); item.append(node("b"), source === "app" ? appTitle : SOURCE_NAMES[source]); return item; }),
+    ...sources.map((source) => { const item = node("span", "s-" + source); item.append(node("b"), source === "app" ? appTitle : source === "tmux" && kb.prefix ? kb.prefix.name : SOURCE_NAMES[source]); return item; }),
     // The marks' entries show only while a key has that mark (see paintKeys)
     ...[["!", "skhd or Hammerspoon takes it from the app"], ["×", "two global shortcuts on one key"], ["•", "an accent key (⌥E for é) a shortcut has taken"]]
       .map(([mark, text]) => { const item = node("span"); item.dataset.mark = mark; item.append(node("i", null, mark), " " + text); return item; }),
