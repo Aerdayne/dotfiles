@@ -15,4 +15,5 @@ git submodule update --init --recursive "${DOTBOT_DIR}"
 eval "$(/opt/homebrew/bin/brew shellenv bash)"
 "${BASEDIR}/${DOTBOT_DIR}/${DOTBOT_BIN}" -d "${BASEDIR}" -c workflows/shell.conf.yml ${@}
 "${BASEDIR}/${DOTBOT_DIR}/${DOTBOT_BIN}" -d "${BASEDIR}" -c workflows/configs.conf.yml ${@}
+"${BASEDIR}/${DOTBOT_DIR}/${DOTBOT_BIN}" -d "${BASEDIR}" -c workflows/agents.conf.yml ${@}
 "${BASEDIR}/${DOTBOT_DIR}/${DOTBOT_BIN}" -d "${BASEDIR}" -c workflows/startup.conf.yml ${@}

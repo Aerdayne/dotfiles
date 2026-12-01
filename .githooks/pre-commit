@@ -1,0 +1,23 @@
+#!/bin/sh
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "gitleaks is missing, so this commit can't be checked for secrets: brew install gitleaks" >&2
+  exit 1
+fi
+
+settings=configs/agents/claude/settings.json
+if git cat-file -e ":$settings" 2>/dev/null && ! git diff --cached --quiet -- "$settings"; then
+  if ! command -v jq >/dev/null 2>&1; then
+    echo "jq is missing, so $settings can't be checked: brew install jq" >&2
+    exit 1
+  fi
+  found=$(git show ":$settings" | jq -r '[
+      (if has("autoMode") then "auto mode rules (autoMode)" else empty end),
+      (if tostring | test("/Users/|/home/") then "a path inside a home folder" else empty end)
+    ] | join(" and ")') || exit 1
+  if [ -n "$found" ]; then
+    echo "$settings contains $found. That belongs in this machine's own settings, not in this public repository: remove it from the file, then commit again." >&2
+    exit 1
+  fi
+fi
+
+exec gitleaks git --pre-commit --staged --redact --no-banner --log-level warn --verbose .

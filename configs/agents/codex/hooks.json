@@ -1,0 +1,14 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.local/bin/stack-cleanup --auto"
+          }
+        ]
+      }
+    ]
+  }
+}

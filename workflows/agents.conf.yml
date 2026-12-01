@@ -1,0 +1,9 @@
+---
+- defaults:
+    shell:
+      stdout: true
+      stderr: true
+
+- shell:
+    - description: Link the coding-agent setup
+      command: configs/agents/install.sh

@@ -1,0 +1,14 @@
+prefix_rule(
+    pattern = ["git", "push", ["--force", "-f", "--force-with-lease", "--force-if-includes", "--no-verify"]],
+    decision = "prompt",
+    justification = "A force push rewrites history on the remote; --no-verify skips the repository's git hooks.",
+    match = [["git", "push", "--force", "origin", "main"], ["git", "push", "-f"]],
+    not_match = [["git", "push", "origin", "main"]],
+)
+prefix_rule(
+    pattern = ["git", "commit", ["--no-verify", "-n"]],
+    decision = "prompt",
+    justification = "--no-verify skips the repository's git hooks (formatting, lint, secret scans).",
+    match = [["git", "commit", "--no-verify", "-m", "x"]],
+    not_match = [["git", "commit", "-m", "x"]],
+)

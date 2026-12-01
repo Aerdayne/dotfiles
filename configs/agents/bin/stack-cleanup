@@ -1,0 +1,220 @@
+#!/bin/sh
+set -u
+
+state_dir=${XDG_CACHE_HOME:-$HOME/.cache}/stack-cleanup
+log=$state_dir/log
+seen=$state_dir/seen
+gone=$state_dir/gone
+quiet_minutes=120
+grace_days=7
+
+age() {
+  if [ -e "$1" ]; then
+    echo $(( $(date +%s) - $(stat -c %Y "$1" 2>/dev/null || stat -f %m "$1") ))
+  else
+    echo 999999
+  fi
+}
+
+to_epoch() {
+  base=${1%%.*}
+  base=${base%Z}
+  date -j -u -f '%Y-%m-%dT%H:%M:%S' "$base" +%s 2>/dev/null || date -u -d "$base" +%s 2>/dev/null
+}
+
+git_kind() {
+  root=$1
+  while [ -n "$root" ] && [ "$root" != / ]; do
+    if [ -f "$root/.git" ] && grep -q '/worktrees/' "$root/.git"; then kind=worktree; return; fi
+    if [ -d "$root/.git" ]; then kind=main; return; fi
+    root=$(dirname "$root")
+  done
+  kind=none
+}
+
+process_folders() {
+  if command -v lsof >/dev/null 2>&1; then
+    lsof -a -d cwd -u "$(id -u)" -Fn 2>/dev/null | sed -n 's/^n//p'
+  else
+    for p in /proc/[0-9]*; do readlink "$p/cwd" 2>/dev/null; done
+  fi
+}
+
+in_use() {
+  awk -v d="$1" '$0 == d || index($0, d "/") == 1 { found = 1 } END { exit !found }' "$folders"
+}
+
+recently_worked_on() {
+  if [ -n "$(find "$1" \( -name .git -o -name node_modules \) -prune -o -type f -mmin -"$quiet_minutes" -print 2>/dev/null | head -n1)" ]; then
+    return 0
+  fi
+  gitdir=$(sed -n 's/^gitdir: //p' "$1/.git")
+  case $gitdir in /*) ;; *) gitdir=$1/$gitdir ;; esac
+  if [ -n "$(find "$gitdir/index" "$gitdir/HEAD" "$gitdir/logs/HEAD" -mmin -"$quiet_minutes" 2>/dev/null | head -n1)" ]; then
+    return 0
+  fi
+  now=$(date +%s)
+  for started in $(docker inspect -f '{{.State.StartedAt}}' $2 2>/dev/null || echo unknown); do
+    epoch=$(to_epoch "$started") || return 0
+    [ $((now - epoch)) -lt $((quiet_minutes * 60)) ] && return 0
+  done
+  return 1
+}
+
+ids() {
+  docker "$1" ls -q --filter "label=com.docker.compose.project=$2" 2>/dev/null
+}
+
+remember() {
+  [ "$mode" = apply ] && printf '%s\t%s\t%s\n' "$1" "$2" "$3" >>"$seen"
+}
+
+drop() {
+  [ -f "$1" ] || return 0
+  awk -F '\t' -v p="$2" '$1 != p' "$1" >"$1.tmp" && mv "$1.tmp" "$1"
+}
+
+was_worktree() {
+  if [ -f "$seen" ]; then
+    if awk -F '\t' -v p="$1" '$1 == p && $3 != "worktree" { found = 1 } END { exit !found }' "$seen"; then
+      return 1
+    fi
+    if awk -F '\t' -v p="$1" -v d="$2" '$1 == p && $2 == d { found = 1 } END { exit !found }' "$seen"; then
+      return 0
+    fi
+  fi
+  parent=$(dirname "$2")
+  while [ ! -d "$parent" ]; do parent=$(dirname "$parent"); done
+  git -C "$parent" worktree list --porcelain 2>/dev/null | grep -qxF "worktree $2"
+}
+
+gone_since() {
+  since=$(awk -F '\t' -v p="$1" -v d="$2" '$1 == p && $2 == d { print $3; exit }' "$gone" 2>/dev/null)
+  if [ -z "$since" ]; then
+    since=$(date +%s)
+    [ "$mode" = apply ] && printf '%s\t%s\t%s\n' "$1" "$2" "$since" >>"$gone"
+  fi
+  echo "$since"
+}
+
+run() {
+  mode=$1
+  if ! command -v docker >/dev/null 2>&1 || ! docker info >/dev/null 2>&1; then
+    echo "Docker isn't running; nothing to do."
+    return
+  fi
+  [ "$mode" = apply ] && { mkdir -p "$state_dir" || return; }
+  tmp=$(mktemp -d) || return
+  folders=$tmp/folders
+  process_folders | sort -u >"$folders"
+  docker ps -a --filter label=com.docker.compose.project \
+    --format '{{.Label "com.docker.compose.project"}}	{{.Label "com.docker.compose.project.working_dir"}}	{{.State}}' \
+    >"$tmp/containers"
+
+  for project in $(cut -f1 "$tmp/containers" | sort -u); do
+    awk -F '\t' -v p="$project" '$1 == p' "$tmp/containers" >"$tmp/project"
+    dir=$(cut -f2 "$tmp/project" | sort -u)
+    total=$(wc -l <"$tmp/project" | tr -d ' ')
+    running=$(awk -F '\t' '$3 == "running"' "$tmp/project" | wc -l | tr -d ' ')
+    running_ids=$(docker ps -q --filter "label=com.docker.compose.project=$project")
+    action=keep
+    if [ "$(printf '%s\n' "$dir" | wc -l | tr -d ' ')" -gt 1 ]; then
+      reason="its containers came from more than one folder"
+      dir=$(printf '%s\n' "$dir" | head -n1)
+      remember "$project" "$dir" mixed
+    elif [ "${dir#/}" = "$dir" ]; then
+      reason="its containers don't record a full folder path"
+    elif [ ! -d "$dir" ]; then
+      if was_worktree "$project" "$dir"; then
+        days=$(( ($(date +%s) - $(gone_since "$project" "$dir")) / 86400 ))
+        if [ "$days" -ge "$grace_days" ]; then
+          action=remove reason="its git worktree has been gone for $days days"
+        elif [ "$running" -gt 0 ]; then
+          action=stop reason="its git worktree is gone; removal after $grace_days days"
+        else
+          reason="its git worktree is gone; removal in $((grace_days - days)) days"
+        fi
+      else
+        reason="the folder is gone, but nothing shows it was a git worktree"
+      fi
+    else
+      [ "$mode" = apply ] && drop "$gone" "$project"
+      git_kind "$dir"
+      remember "$project" "$dir" "$kind"
+      case $kind in
+        main) reason="main checkout" ;;
+        none) reason="not in a git repository" ;;
+        worktree)
+          if in_use "$root"; then
+            reason="a process is using the worktree"
+          elif [ "$running" -eq 0 ]; then
+            reason="already stopped"
+          elif recently_worked_on "$root" "$running_ids"; then
+            reason="files, git or containers changed in the last $quiet_minutes minutes"
+          else
+            action=stop reason="nothing has used the worktree for $quiet_minutes minutes"
+          fi
+          ;;
+      esac
+    fi
+
+    summary="$project ($dir, $running of $total containers running)"
+    if [ "$mode" = show ] || [ "$action" = keep ]; then
+      echo "$action $summary: $reason"
+    elif [ "$action" = stop ]; then
+      if [ -n "$running_ids" ] && ! error=$(docker stop $running_ids 2>&1 >/dev/null); then
+        echo "failed to stop $summary: $(printf '%s\n' "$error" | head -n1)"
+      else
+        echo "stopped $summary: $reason"
+      fi
+    else
+      error=""
+      containers=$(docker ps -aq --filter "label=com.docker.compose.project=$project")
+      if [ -n "$containers" ]; then error=$(docker rm -f $containers 2>&1 >/dev/null) || error=${error:-docker rm failed}; fi
+      networks=$(ids network "$project")
+      if [ -z "$error" ] && [ -n "$networks" ]; then error=$(docker network rm $networks 2>&1 >/dev/null) || error=${error:-docker network rm failed}; fi
+      volumes=$(ids volume "$project")
+      if [ -z "$error" ] && [ -n "$volumes" ]; then error=$(docker volume rm $volumes 2>&1 >/dev/null) || error=${error:-docker volume rm failed}; fi
+      if [ -n "$error" ]; then
+        echo "failed to remove $summary: $(printf '%s\n' "$error" | head -n1)"
+      else
+        drop "$seen" "$project"
+        drop "$gone" "$project"
+        echo "removed $summary with $(printf '%s' "$volumes" | grep -c .) volumes: $reason"
+      fi
+    fi
+  done
+  if [ "$mode" = apply ] && [ -f "$seen" ]; then
+    sort -u "$seen" >"$seen.tmp" && mv "$seen.tmp" "$seen"
+  fi
+  rm -rf "$tmp"
+}
+
+auto() {
+  mkdir -p "$state_dir" || exit 0
+  [ "$(age "$state_dir/last")" -ge 900 ] || exit 0
+  if ! mkdir "$state_dir/lock" 2>/dev/null; then
+    [ "$(age "$state_dir/lock")" -ge 600 ] && rmdir "$state_dir/lock" 2>/dev/null
+    exit 0
+  fi
+  touch "$state_dir/last"
+  nohup sh -c '
+    trap "rmdir \"$1/lock\" 2>/dev/null" EXIT
+    cd /
+    "$0" --apply 2>&1 | grep -E "^(stopped|removed|failed) " | while IFS= read -r line; do
+      echo "$(date "+%Y-%m-%d %H:%M") $line"
+    done >>"$2"
+    tail -n 500 "$2" >"$2.tmp" 2>/dev/null && mv "$2.tmp" "$2"
+  ' "$0" "$state_dir" "$log" >/dev/null 2>&1 &
+  exit 0
+}
+
+case ${1:-} in
+  "") run show ;;
+  --apply) run apply ;;
+  --auto) auto ;;
+  *)
+    echo "usage: stack-cleanup [--apply | --auto]" >&2
+    exit 2
+    ;;
+esac

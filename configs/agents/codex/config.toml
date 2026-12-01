@@ -1,0 +1,16 @@
+model = "gpt-6.2-astra"
+model_reasoning_effort = "xhigh"
+personality = "pragmatic"
+approvals_reviewer = "auto_review"
+commit_attribution = ""
+
+[features]
+memories = true
+
+[memories]
+generate_memories = true
+use_memories = true
+
+[tui]
+status_line = ["model-with-reasoning", "current-dir", "model", "reasoning", "run-state", "context-remaining", "weekly-limit", "fast-mode"]
+status_line_use_colors = true
