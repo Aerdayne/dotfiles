@@ -20,7 +20,11 @@ Instructions, skills and settings for coding agents (Claude Code and Codex) that
   position, bundled short flags such as `-fu`, `--mirror` and `+` refspecs, and also asks before reading `.env`
   files (example and template files are allowed). It can't see into scripts or git aliases. In Codex,
   `codex/ask-first.rules` (linked into `~/.codex/rules/`) only matches the start of a command, so
-  `git push origin main --force` is not caught; Codex hooks can't ask, only block.
+  `git push origin main --force` is not caught; Codex hooks can't ask, only block. With the base setting
+  `approvals_reviewer = "auto_review"`, Codex sends these prompts to its reviewer agent instead of the user: it
+  lets a high-risk command run only when the conversation shows enough authorization from the user, and
+  otherwise refuses, after which Codex asks in the chat. `approvals_reviewer = "user"` sends every approval
+  prompt to the user instead.
 - `codex/config.toml` holds Codex's base settings. Codex keeps its own state in `~/.codex/config.toml` (trusted
   projects with absolute paths, plugins, hook hashes, MCP servers), so that file can't be a link:
   `codex/apply-config.py` writes only the base keys into it and prints what it changed. `--dry-run` shows the
