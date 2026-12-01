@@ -50,6 +50,7 @@
     ~/.config/git/ignore: configs/git/ignore
     ~/.local/bin/git-account: configs/git/git-account
     ~/.local/bin/gh: configs/git/gh
+    ~/.zprofile: configs/zsh/zprofile
 
 - shell:
   - command: '[ -f ~/.config/git/accounts/default ] || echo "No git accounts on this Mac yet: see configs/git/README.md"'
