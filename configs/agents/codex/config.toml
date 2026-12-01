@@ -5,6 +5,7 @@ approvals_reviewer = "auto_review"
 commit_attribution = ""
 
 [features]
+hooks = true
 memories = true
 
 [memories]
