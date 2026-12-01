@@ -14,7 +14,8 @@ The keys follow tmux's here, with ⌃Z as the prefix:
 - ⌃Z V splits to the right, ⌃Z H splits downwards, ⌃Z X closes the pane
 - ⌃Z ⇧U ⇧H ⇧J ⇧K resize the pane
 - ⌃Z C opens a tab; ⌃N and ⌃P switch tabs
-- ⌃Z F (or W) picks a workspace, ⌃Z G jumps to any agent or terminal
+- ⌃Z F (or W) opens navigate mode: there, plain U H J K move focus, ↑ ↓ pick a workspace, Enter opens it
+  and Esc leaves (the "navigation" section of ⌃Z ?). ⌃Z G jumps to any agent or terminal
 - ⌃Z T (or B) shows or hides the sidebar, ⌃Z Z zooms the pane, ⌃Z [ starts copy mode (V selects, Y copies)
 - ⌃Z ? lists every key
 
