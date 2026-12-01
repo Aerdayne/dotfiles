@@ -30,6 +30,9 @@ Each Claude agent in the sidebar shows its task (the terminal title Claude Code 
 against the point where it compacts, the size, and the model and effort. The size is green, yellow from 250k
 tokens and red from 400k, as in the status line, which reports these values. The `~` folder is left out.
 
+An agent can open a pane next to its own and hand work to another agent there, such as Codex from Claude Code,
+where you can watch it and type into it: the `running-agents-in-panes` skill in `configs/agents/skills`.
+
 The settings screen (⌃Z S) writes to `config.toml`, which is linked from here. Claude Code and Codex report each
 agent's state to herdr through a session-start hook. The hook entries are in `configs/agents` with `~` paths;
 `./install` puts herdr's two scripts in place once (`herdr integration install`) and then restores those files,
