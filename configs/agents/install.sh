@@ -37,6 +37,7 @@ homes() {
 
 link "$here/claude/statusline.sh" "$HOME/.claude/statusline.sh"
 link "$here/claude/hooks/ask-first.sh" "$HOME/.claude/hooks/ask-first.sh"
+link "$here/claude/hooks/compact-instructions.md" "$HOME/.claude/hooks/compact-instructions.md"
 link "$here/bin/stack-cleanup" "$HOME/.local/bin/stack-cleanup"
 
 for claude in $(homes .claude); do

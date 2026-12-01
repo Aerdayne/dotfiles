@@ -47,10 +47,45 @@ if [ "${1:-}" = "--refresh-usage" ]; then
   exit 0
 fi
 
+herdr_state=$cache_dir/herdr-$(printf '%s' "${HERDR_PANE_ID:-}" | tr -c 'A-Za-z0-9' _)
+
+if [ "${1:-}" = "--herdr-clear" ]; then
+  if [ -n "${HERDR_PANE_ID:-}" ]; then
+    rm -f "$herdr_state"
+    "${HERDR_BIN_PATH:-herdr}" pane report-metadata "$HERDR_PANE_ID" --source custom:claude-statusline \
+      --clear-token model --clear-token context --clear-token context_warn --clear-token context_high >/dev/null 2>&1
+  fi
+  exit 0
+fi
+
 input=$(cat)
 if ! command -v jq >/dev/null 2>&1; then
   echo "status line: jq is missing"
   exit 0
+fi
+
+if [ -n "${HERDR_PANE_ID:-}" ] && [ -n "${HERDR_SOCKET_PATH:-}" ]; then
+  herdr_report=$(printf '%s' "$input" | jq -r '
+    (.context_window.current_usage | if . == null then null
+      else (.input_tokens // 0) + (.cache_creation_input_tokens // 0) + (.cache_read_input_tokens // 0) end) as $used
+    | [
+        ((.model.display_name // "" | ascii_downcase | split(" ") | .[0] // "")
+          + (if .effort.level then " " + .effort.level else "" end)),
+        (if $used == null then "" elif $used >= 400000 then "context_high" elif $used >= 250000 then "context_warn"
+          else "context" end),
+        (if $used == null then "" else "\(($used / 1000) | round)k" end)
+      ] | join("\t")')
+  if [ "$herdr_report" != "$(cat "$herdr_state" 2>/dev/null)" ]; then
+    mkdir -p "$cache_dir" && printf '%s' "$herdr_report" >"$herdr_state"
+    model=$(printf '%s' "$herdr_report" | cut -f1)
+    level=$(printf '%s' "$herdr_report" | cut -f2)
+    size=$(printf '%s' "$herdr_report" | cut -f3)
+    set -- pane report-metadata "$HERDR_PANE_ID" --source custom:claude-statusline --token "model=$model"
+    for token in context context_warn context_high; do
+      if [ "$token" = "$level" ]; then set -- "$@" --token "$token=$size"; else set -- "$@" --clear-token "$token"; fi
+    done
+    "${HERDR_BIN_PATH:-herdr}" "$@" >/dev/null 2>&1 &
+  fi
 fi
 
 dir=$(printf '%s' "$input" | jq -r '.workspace.current_dir // .cwd // empty')

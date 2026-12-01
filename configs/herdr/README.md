@@ -19,6 +19,11 @@ The keys follow tmux's here, with ⌃Z as the prefix:
   and Esc leaves (the "navigation" section of ⌃Z ?). ⌃Z G jumps to any agent or terminal
 - ⌃Z T (or B) shows or hides the sidebar, ⌃Z Z zooms the pane, ⌃Z [ starts copy mode (V selects, Y copies)
 - ⌃Z ? lists every key, and so does Hyper + Space while the herdr window is in front
+- ⌃Z D opens gitui in the focused pane's folder, ⌃Z Enter a scratch fish shell, ⌃Z U the Claude 5-hour and
+  weekly usage (`usage.sh`, from the status line's cache); each closes when you leave it
+
+Each Claude agent in the sidebar shows its task (the terminal title Claude Code sets), its model and effort in the
+model's colour, and its context size: yellow from 250k tokens, red from 400k. The Claude status line reports these.
 
 The settings screen (⌃Z S) writes to `config.toml`, which is linked from here. Claude Code and Codex report each
 agent's state to herdr through a session-start hook. The hook entries are in `configs/agents` with `~` paths;

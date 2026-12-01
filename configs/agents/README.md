@@ -7,10 +7,10 @@ Instructions, skills and settings for Claude Code and Codex that apply to every 
 - `skills/` holds one folder per skill, linked into `~/.claude/skills/` and `~/.agents/skills/`. In Claude Code a
   user skill hides a project skill with the same name, so names are specific.
 - `claude/agents/` holds Claude Code subagents, linked into `~/.claude/agents/`. `reviewer` reviews a finished
-  change against its request and can only read. A project's subagent with the same name wins.
-- `claude/settings.json` and `claude/statusline.sh` are linked into `~/.claude/`. `/config`, `/model`, `/effort`
-  and plugin installs write to this file, so their changes show up here as a diff to keep or revert. Settings for
-  one machine or employer, such as auto mode rules, go in
+  change against its request and can only read, on Opus. A project's subagent with the same name wins.
+- `claude/settings.json` and `claude/statusline.sh` are linked into `~/.claude/`. `/config`, `/model`, `/effort`,
+  `/autocompact` and plugin installs write to this file, so their changes show up here as a diff to keep or revert.
+  Settings for one machine or employer, such as auto mode rules, go in
   `/Library/Application Support/ClaudeCode/managed-settings.json` (admin rights), since Claude Code reads auto mode
   rules only from user, managed or `--settings` files. The commit hook refuses this file while it holds auto mode
   rules or a path inside a home folder.
@@ -36,6 +36,13 @@ repository they start in (see `configs/git`): personal uses `~/.claude` and `~/.
 uses `~/.claude-work` and `~/.codex-work`, each with its own login, history, memory, plugins and limits. The first
 start for a new account creates its folders and runs `install.sh`; sign in there once (`/login`, `codex login`).
 Setting `CLAUDE_CONFIG_DIR` or `CODEX_HOME` overrides the choice. On an employer's machine, use only its account.
+
+## Models and context
+
+Every turn re-reads the whole conversation, so sessions compact at 300k tokens instead of near 1M. For one longer
+session, start it with `claude --autocompact 600k`. Before compacting, `claude/hooks/compact-instructions.md` tells
+the summary what to keep. Subagents run on Sonnet unless their definition names a model; forks and the built-in
+Explore and Plan agents keep the session's model.
 
 ## Asking first
 
@@ -87,4 +94,5 @@ a gateway spend limit, the prompt cache, the session's cost at API list prices (
 changed lines and duration. Claude Code doesn't give status line scripts the amount spent on usage credits, so the
 script reads it from the undocumented address `/usage` uses: at most once every 5 minutes, with a 30-minute pause
 after a failure, cached in `~/.cache/claude-statusline/`. It reads the Claude Code login token (macOS Keychain or
-`~/.claude/.credentials.json`) and sends it only to `api.anthropic.com`.
+`~/.claude/.credentials.json`) and sends it only to `api.anthropic.com`. Inside herdr it also gives herdr's sidebar
+the model, effort and context size, and clears them when the session ends.
