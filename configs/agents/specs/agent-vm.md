@@ -12,6 +12,33 @@ the rest.
 
 The change: an `agent-vm` command with one adapter per sandbox system, Boat first, started from a herdr key.
 
+## Solution
+
+- Each task gets its own machine, made from a prepared base image. It keeps working with the laptop closed and
+  stops itself after a quiet period without activity.
+- `agent-vm` does what every sandbox system shares: the SSH entry, the clone, the herdr workspace, starting the
+  agent and the checks before removal. One adapter program per system does the rest: machines, the base image,
+  credentials and the stop timer.
+- A herdr key starts a task from the TUI. The agent runs in an ordinary shell on the box.
+- Boat is the first adapter, written from its documentation and marked experimental.
+
+Rejected alternatives:
+
+- OrbStack machines on the laptop. They share the laptop's CPU and memory and stop when it sleeps, and an
+  ordinary one can read and write the laptop's home folder.
+- exe.dev as the first system. Its personal plans share one fixed pool of CPU and memory among all machines, and
+  its handling of a Claude subscription was unclear. Its integrations, which keep keys outside the machine,
+  remain an option for a later adapter.
+- herdr-core and the Herdr desktop app. The Herdr phone app needs them, but the daily tool is the TUI, and the
+  TUI reaches a phone through any SSH app.
+- A fixed 24-hour limit per box. It bills idle hours and cuts off sessions that run longer.
+- Boat's default auto-stop after 1 hour. It stops a box in the middle of work, because SSH and herdr activity do
+  not extend it.
+- `agent-vm` creating a branch per task. Not every task is branch work; the agent creates one when it needs it.
+- Running `agent-box.sh` on every new machine. Every task would wait for a full install.
+- Adapters as shell files that `agent-vm` loads, or as herdr plugins. Shell files limit adapters to shell, and
+  plugins tie every adapter to herdr.
+
 ## Example
 
 1. In herdr on the laptop, the user is in a pane inside a clone of `OWNER/REPO` and presses the new-box key.
@@ -30,6 +57,66 @@ The change: an `agent-vm` command with one adapter per sandbox system, Boat firs
    and the box's herdr server restores the workspace and resumes the Claude Code conversation.
 8. After the pull request is merged, `agent-vm rm fix-login` checks that nothing is uncommitted or unpushed on
    the box, deletes the sandbox, and removes the herdr machine and the SSH entry.
+
+## What exists today
+
+In this repository:
+
+- `agent-box.sh` turns a fresh Debian or Ubuntu machine into an agent box: Docker, gh, gitleaks, mise with Node,
+  Codex, Claude Code, this repository and `install.sh`. It does not install herdr.
+- `git account` maps a repository's owner to a git account; the `claude` and `codex` fish functions use it to
+  pick that account's folders.
+- herdr runs as the TUI with ctrl+z as its prefix; prefix+v and prefix+h split panes. Claude Code and Codex
+  report their state to herdr through hooks.
+- The preparing-repositories skill gives projects a slow `setup` and a fast `start` command.
+
+Boat, from its documentation, read on 2026-12-01 without an account:
+
+- A saved snapshot holds the disk. An environment holds repositories, secrets and logins and is applied at every
+  start; a sandbox made from a snapshot gets the environment named when it starts. ([saved
+  snapshots](https://docs.boat.dev/snapshots/templates))
+- Billing is per second while a sandbox runs. The default size, 4 CPUs and 8 GB, costs $0.036 an hour. A stopped
+  sandbox is free and keeps its disk for 14 days. ([pricing](https://docs.boat.dev/pricing),
+  [CLI](https://docs.boat.dev/cli-reference))
+- A sandbox stops 1 hour after it starts or resumes, unless `--ttl` (up to 30 days) or `--no-auto-stop` says
+  otherwise. Only Boat's own agent prompts extend that timer, not SSH. ([CLI](https://docs.boat.dev/cli-reference),
+  [long-running tasks](https://docs.boat.dev/long-running-tasks))
+- Memory survives a stop only for a resume within about 10 minutes. After that a resume is like a reboot: files
+  stay, enabled systemd services and Docker containers start again, and the address and SSH host keys change.
+  ([FAQ](https://docs.boat.dev/faq))
+- Plain SSH needs an authorized key, the address from `sshEndpoint` or the machine IP, and the host key from the
+  API. In the first seconds of a start, SSH can answer `sandbox_restoring`.
+  ([SSH](https://docs.boat.dev/ssh-access))
+- A sandbox can receive a Boat key that acts only on itself, so that it can stop and resume itself.
+  ([access](https://docs.boat.dev/environments/access))
+- Anyone with a shell in a sandbox is root there and can read its files and variables, including the GitHub
+  token and the logins. ([security](https://docs.boat.dev/security))
+- The CLI's source is not public: github.com/ariana-dot-dev/agent-server holds release files only.
+
+herdr TUI 0.9.5, from its documentation:
+
+- `herdr machine add` installs herdr on a remote machine after asking, and fails instead of installing when no
+  terminal is attached. The laptop's and the box's versions only need to be compatible.
+  ([connecting machines](https://herdr.dev/tui/docs/connecting-machines/))
+- `herdr --machine <label>` sends CLI commands such as `workspace create`, `pane run` and `agent list` to a saved
+  machine. ([CLI reference](https://herdr.dev/tui/docs/cli-reference/))
+- A key binding of type `popup` runs a command in a popup, and the command gets the pane underneath as
+  `HERDR_ACTIVE_PANE_ID`. ([configuration](https://herdr.dev/tui/docs/configuration/))
+- After a server restart, the layout comes back and agents resume where their integration supports it.
+  ([session state](https://herdr.dev/tui/docs/session-state/))
+- An agent's status is `idle`, `working`, `blocked`, `done` or `unknown`. ([socket
+  API](https://herdr.dev/tui/docs/socket-api/))
+- The Herdr phone app works only with herdr-core, not the TUI ([mobile](https://herdr.dev/mobile/)). The TUI
+  works from a phone through any SSH app that runs `herdr` on the machine.
+  ([how to work](https://herdr.dev/tui/docs/how-to-work/))
+
+Not verified:
+
+- Every Boat fact above in practice: the CLI's JSON output, how soon SSH answers, whether the logins arrive, and
+  the call that extends the timer from inside a sandbox.
+- Whether herdr restores the Claude Code and Codex conversations on a Boat box after a resume, and whether herdr
+  saves its session when Boat stops a box.
+- Whether a split in a saved machine's workspace opens on that machine.
 
 ## Decisions
 
@@ -81,6 +168,51 @@ The change: an `agent-vm` command with one adapter per sandbox system, Boat firs
   repository and only has to be on PATH.
 - The keep-alive: a systemd timer and script in the base image, on every box.
 - A herdr key binding of type `popup` in `configs/herdr/config.toml` that runs `agent-vm new` interactively.
+
+### How `agent-vm new` runs
+
+The diagram follows one task from the key press to a running agent, with the connection and credential each
+step uses. `QUIET` is the quiet period.
+
+```mermaid
+sequenceDiagram
+    box Laptop
+        participant U as User
+        participant H as herdr TUI and CLI
+        participant V as agent-vm
+        participant A as agent-vm-boat
+    end
+    box Boat
+        participant B as Boat API
+    end
+    box Box, a Boat sandbox
+        participant S as sshd, port 22
+        participant HS as herdr server
+        participant C as claude
+        participant K as keep-alive timer
+    end
+    participant G as GitHub
+
+    U->>H: new-box key, popup asks task, repository, agent
+    H->>V: agent-vm new fix-login OWNER/REPO
+    V->>V: account for OWNER, adapter from ~/.config/agent-vm/config
+    V->>A: create fix-login
+    A->>B: boat new --from agent-base --environment NAME --ttl QUIET (HTTPS, Boat API key)
+    B->>S: start from snapshot agent-base, write the environment's gh, Claude and Codex logins
+    A->>B: authorize the SSH key, read address and host key
+    A-->>V: host, port, user, identity file, host key
+    V->>V: write the SSH entry and its pinned known_hosts
+    V->>S: ssh with that key: gh repo clone OWNER/REPO
+    S->>G: clone over HTTPS with the gh login
+    V->>H: herdr machine add, then herdr --machine fix-login workspace create and pane run claude
+    H->>HS: over SSH: start the server, create the workspace, type claude into its shell
+    HS->>C: claude runs in ~/REPO, the TUI shows the pane
+    C->>G: push a branch, open a pull request (gh login)
+    loop every check, at most 5 minutes apart
+        K->>HS: herdr agent list, terminal input times, CPU load
+        K->>B: only when active: timer = now + QUIET (in-sandbox Boat key)
+    end
+```
 
 ### Commands
 
@@ -155,6 +287,21 @@ Credentials never go into the base image.
   keep-alive itself fails, the box still stops at the end of the quiet period.
 - `new` starts the machine with its timer set to the quiet period.
 
+### Box lifecycle
+
+The diagram shows the states of a box and the command or timer that moves it between them.
+
+```mermaid
+stateDiagram-v2
+    [*] --> running: agent-vm new, timer set to the quiet period
+    running --> running: keep-alive finds activity, timer moved to now + quiet period
+    running --> stopped: timer runs out after a quiet period without activity
+    running --> stopped: agent-vm stop
+    stopped --> running: agent-vm resume, SSH entry rewritten for the new address and host key
+    running --> removed: agent-vm rm, nothing uncommitted or unpushed, or --force
+    removed --> [*]
+```
+
 ### Remove
 
 - `rm` looks at every git repository in the box's home folder. Uncommitted changes, or commits that no remote
@@ -188,6 +335,7 @@ documentation that it relies on:
 - The keep-alive interval (at most 5 minutes), the CPU threshold and how terminal input is measured.
 - The herdr key: a prefix key not used yet in `configs/herdr/config.toml`.
 - Names of the SSH host entries and the folder that holds them.
+- `rm` on a stopped box: resume it for the checks, or refuse and say so.
 
 ## Acceptance criteria
 
