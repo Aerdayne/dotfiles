@@ -1,22 +1,14 @@
 {
+  "cleanupPeriodDays": 365,
   "attribution": {
     "commit": "",
     "pr": ""
   },
   "includeCoAuthoredBy": false,
-  "model": "opus",
-  "effortLevel": "high",
-  "modelSettings": {
-    "claude-fable-5-1": {
-      "effortLevel": "xhigh"
-    },
-    "claude-opus-5-5": {
-      "effortLevel": "xhigh"
-    }
-  },
   "permissions": {
     "defaultMode": "auto"
   },
+  "model": "opus",
   "hooks": {
     "PreToolUse": [
       {
@@ -50,21 +42,28 @@
       }
     ]
   },
-  "skipAutoPermissionPrompt": true,
   "statusLine": {
     "type": "command",
     "command": "~/.claude/statusline.sh",
     "padding": 0
   },
   "enabledPlugins": {
-    "datadog@claude-plugins-official": true,
     "figma@claude-plugins-official": true,
     "swift-lsp@claude-plugins-official": true,
     "clangd-lsp@claude-plugins-official": true
   },
-  "cleanupPeriodDays": 365,
+  "effortLevel": "high",
+  "modelSettings": {
+    "claude-fable-5-1": {
+      "effortLevel": "xhigh"
+    },
+    "claude-opus-5-5": {
+      "effortLevel": "xhigh"
+    }
+  },
   "tui": "default",
-  "verbose": false,
   "skipWorkflowUsageWarning": true,
-  "switchModelsOnFlag": false
+  "verbose": false,
+  "switchModelsOnFlag": false,
+  "skipAutoPermissionPrompt": true
 }
