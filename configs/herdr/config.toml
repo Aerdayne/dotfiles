@@ -2,6 +2,9 @@ onboarding = false
 
 [ui]
 status_indicators = "symbols"
+tab_bar_right = [
+  { type = "command", command = "~/.config/herdr/usage.sh", interval_seconds = 60, timeout_seconds = 5 },
+]
 
 [theme]
 name = "gruvbox"
@@ -52,23 +55,7 @@ workspace_picker = ["prefix+f", "prefix+w"]
 [[keys.command]]
 key = "prefix+d"
 type = "popup"
-command = "$HOME/.config/herdr/popup.sh git"
+command = "$HOME/.config/herdr/gitui.sh"
 description = "git (gitui)"
 width = "90%"
 height = "90%"
-
-[[keys.command]]
-key = "prefix+enter"
-type = "popup"
-command = "$HOME/.config/herdr/popup.sh shell"
-description = "scratch shell"
-width = "80%"
-height = "80%"
-
-[[keys.command]]
-key = "prefix+u"
-type = "popup"
-command = "$HOME/.config/herdr/popup.sh usage"
-description = "Claude usage"
-width = 66
-height = 11

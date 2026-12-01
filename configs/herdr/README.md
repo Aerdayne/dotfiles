@@ -19,9 +19,11 @@ The keys follow tmux's here, with ⌃Z as the prefix:
   and Esc leaves (the "navigation" section of ⌃Z ?). ⌃Z G jumps to any agent or terminal
 - ⌃Z T (or B) shows or hides the sidebar, ⌃Z Z zooms the pane, ⌃Z [ starts copy mode (V selects, Y copies)
 - ⌃Z ? lists every key, and so does Hyper + Space while the herdr window is in front
-- ⌃Z D opens gitui in the focused pane's folder, ⌃Z Enter a scratch fish shell, ⌃Z U the Claude 5-hour and
-  weekly usage from the status line's cache. `popup.sh` runs all three and sets its own `PATH`, because the herdr
-  server starts with the system's bare one
+- ⌃Z D opens gitui over the panes in the focused pane's folder; quitting it brings the layout back
+
+The right of the tab row shows the Claude 5-hour and weekly usage and when each resets, from the status line's
+cache, refreshed every minute (`usage.sh`); it hides when the tab row is too narrow. `gitui.sh` and `usage.sh` set
+their own `PATH`, because the herdr server starts with the system's bare one.
 
 Each Claude agent in the sidebar shows its task (the terminal title Claude Code sets), then a bar of its context
 against the point where it compacts, the size, and the model and effort. The size is green, yellow from 250k
