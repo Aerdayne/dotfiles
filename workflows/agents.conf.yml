@@ -1,9 +1,12 @@
----
 - defaults:
     shell:
       stdout: true
       stderr: true
 
 - shell:
+    - description: Install Claude Code
+      command: '[ -x "$HOME/.local/bin/claude" ] || curl -fsSL https://claude.ai/install.sh | bash'
+    - description: Install Codex
+      command: '[ -x "$HOME/.local/bin/codex" ] || curl -fsSL https://chatgpt.com/codex/install.sh | sh'
     - description: Link the coding-agent setup
       command: configs/agents/install.sh

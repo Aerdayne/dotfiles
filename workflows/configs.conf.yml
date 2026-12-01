@@ -38,6 +38,7 @@
     ~/.hammerspoon/shortcuts.lua: configs/hammerspoon/shortcuts.lua
     ~/.hammerspoon/menu-shortcuts.swift: configs/hammerspoon/menu-shortcuts.swift
     ~/.tmux.conf: configs/tmux/.tmux.conf
+    ~/.config/herdr/config.toml: configs/herdr/config.toml
     ~/.tmux/scripts/sessionizer.sh: configs/tmux/scripts/sessionizer.sh
     ~/.tmux/scripts/close-idle-sessions.sh: configs/tmux/scripts/close-idle-sessions.sh
     ~/.tmux/scripts/save-sessions.sh: configs/tmux/scripts/save-sessions.sh
