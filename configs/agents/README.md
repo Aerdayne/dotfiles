@@ -50,7 +50,10 @@ Codex asks once in `/hooks` before trusting a new hook.
 gh, gitleaks (pinned and checksum-checked), mise with Node, Codex and Claude Code, then a clone of this
 repository and `install.sh`. Run it as a user with sudo, and again at any time to bring the box up to date:
 `curl -fsSL https://raw.githubusercontent.com/Aerdayne/dotfiles/master/configs/agents/agent-box.sh | sh`. A
-project's own toolchain, services and secrets come from that project's setup scripts, not from here.
+project's own toolchain, services and secrets come from that project's setup scripts, not from here. To work on
+the box from herdr on the Mac, run `herdr machine add <ssh host>` in a terminal there (`<name>@orb` for an
+OrbStack machine): it asks once to install the Mac's herdr version on the box, starts herdr's server there and
+adds the box to the sidebar, so its panes keep running when the Mac disconnects.
 
 Each account gets its own folders. `claude` and `codex` (fish functions in
 `configs/fish/conf.d/03_agent_accounts.fish`) use the git account of the repository they start in (see
