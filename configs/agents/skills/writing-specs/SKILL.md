@@ -3,10 +3,11 @@ name: writing-specs
 description: >-
   Turns a request into a short spec before anything is built: interviews the user in short
   rounds for decisions only (facts come from the code and docs), then writes the problem, the
-  decisions in the user's words, the binding technical design, what is left to the implementer,
-  acceptance criteria that each name their test, and open questions. Use when writing a spec or
-  design before building, or when asked to spec something. Not when the project has its own spec
-  skill or process; follow that instead.
+  solution with the alternatives it rejected, what exists today with sources, the decisions in the
+  user's words, the binding technical design with diagrams where a picture is clearer than prose,
+  what is left to the implementer, acceptance criteria that each name their test, and open
+  questions. Use when writing a spec or design before building, or when asked to spec something.
+  Not when the project has its own spec skill or process; follow that instead.
 ---
 
 # Writing specs
@@ -57,10 +58,24 @@ Use [references/spec-template.md](references/spec-template.md) unless the projec
 - A decision is only what the user said. Record it in their words, or close to them, with no
   added scope. A proposal they did not answer is open: it goes under Open questions with a
   recommended answer, never into Decisions or the design.
+- The solution states the change in a few bullets, then each alternative that was considered and
+  rejected, with the reason, so that nobody proposes it again without a new fact.
+- What exists today records the facts the design relies on, each with its source: a file and line,
+  a command and its output, or a documentation page with its address and the date it was read.
+  Sources may name files, because they record what was true when the spec was written. List what
+  could not be verified.
 - The technical design is binding: the implementer follows it. Each item comes from a decision or
   from a fact in the code. Name modules, interfaces, data shapes and contracts. Leave out file paths
   and code, which go out of date; a short snippet is fine when it states a decision more exactly
   than prose (a schema, a type, a list of states).
+- Draw a diagram wherever a picture is clearer than prose: how parts connect, the order of steps,
+  states and what moves between them, how data relates, a layout, a timeline, a choice with
+  branches, or anything else the reader would otherwise piece together from several paragraphs.
+  Each diagram has one purpose, stated in a sentence before it. Name the real things on it
+  (programs, services, files, ports, credentials, commands) rather than generic boxes, and draw
+  separate things side by side rather than nested inside each other. Use a format the readers'
+  viewer renders, such as Mermaid in Markdown on GitHub, and render it before handing the spec
+  over. The technical-writing skill has more on diagrams.
 - What is left to the implementer is listed by name. Anything named in neither that section nor
   the design is limited to local code structure.
 - Each acceptance criterion is an outcome someone can observe, and names the test that proves it:
