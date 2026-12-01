@@ -37,6 +37,7 @@
 
 - Commit your own work early, on the task's branch and in its worktree, unless the project or the conversation
   says otherwise.
+- Match the repository's history: commit where it commits and write messages like its recent ones.
 - Pushing and PR actions (open, update, mark ready, close) follow the project's workflow or the conversation.
   If neither covers them, ask.
 - Always ask first, whatever the project says: pushing to a shared branch or someone else's branch,
