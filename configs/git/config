@@ -7,3 +7,9 @@
 [user]
 	# A repository without an account can't commit, rather than committing as user@hostname
 	useConfigOnly = true
+
+# Refuses commit messages that credit an AI tool, whichever agent or person wrote them. It runs next to each
+# repository's own hooks; git older than Homebrew's skips it
+[hook "no-ai-attribution"]
+	command = ~/.config/git/no-ai-attribution.sh
+	event = commit-msg

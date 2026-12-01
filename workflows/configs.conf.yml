@@ -49,6 +49,7 @@
     ~/.config/mise/config.toml: configs/mise/config.toml
     ~/.config/git/config: configs/git/config
     ~/.config/git/ignore: configs/git/ignore
+    ~/.config/git/no-ai-attribution.sh: configs/git/no-ai-attribution.sh
     ~/.local/bin/git-account: configs/git/git-account
     ~/.local/bin/gh: configs/git/gh
     ~/.zprofile: configs/zsh/zprofile

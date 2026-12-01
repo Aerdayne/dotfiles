@@ -2,7 +2,6 @@ model = "gpt-6.2-astra"
 model_reasoning_effort = "xhigh"
 personality = "pragmatic"
 approvals_reviewer = "auto_review"
-commit_attribution = ""
 
 [features]
 hooks = true

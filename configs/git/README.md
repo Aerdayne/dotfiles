@@ -14,6 +14,10 @@ Identities don't go in `~/.gitconfig` (`git config --global user.email`): git re
 
 gh goes through `~/.local/bin/gh`, which runs it as the account for what it acts on: the owner given with `-R OWNER/REPO` or as the repository or URL a command works on, else the repository it's run in, else personal, the default account. It stops if that account isn't logged in to gh rather than use another one. gh's own active account (`gh auth switch`) only matters to programs that run gh without `~/.local/bin` on their PATH.
 
+## No AI credit in commits
+
+`no-ai-attribution.sh` refuses a commit whose message credits an AI tool: a `Co-authored-by:` line naming Claude, Codex, Copilot and the like, or a "Generated with" line. `config` runs it on every commit in every repository, next to the repository's own hooks, whoever commits. Older git, such as macOS's own (2.50), skips it, and `--no-verify` skips it too. Claude Code leaves these lines out through its settings. Codex adds one whenever commit attribution is on in the OpenAI account's settings; since Codex 0.172 no local setting turns that off.
+
 ## On a new Mac
 
 `./install` reminds you when there are no accounts yet. Log both GitHub accounts in to gh first, with the scope that lets `git account add` put each new SSH key on GitHub:
