@@ -45,7 +45,8 @@ Every turn re-reads the whole conversation, so sessions compact at 400k tokens i
 session, start it with `claude --autocompact 600k`. The status line and herdr's sidebar measure context against
 the compaction point from the settings; they can't see `--autocompact`, so such a session shows more than 100%.
 Before compacting, `claude/hooks/compact-instructions.md` tells the summary what to keep. Subagents run on Sonnet
-unless their definition names a model; forks and the built-in Explore and Plan agents keep the session's model.
+unless their definition names a model; forks and the built-in Explore and Plan agents keep the session's model,
+except Explore in a Fable session, which runs on Opus.
 
 ## Asking first
 
