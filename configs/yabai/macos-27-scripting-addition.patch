@@ -1,0 +1,701 @@
+diff --git a/src/osax/arm64_payload.m b/src/osax/arm64_payload.m
+index b0d19ac..955a3f4 100644
+--- a/src/osax/arm64_payload.m
++++ b/src/osax/arm64_payload.m
+@@ -5,7 +5,11 @@
+     __asm__("mov x0, %0\n""mov x1, %1\n""mov x2, %2\n""mov x20, %3\n" : :"r"(v0), "r"(v1), "r"(v2), "r"(v3) :"x0", "x1", "x2", "x20"); ((void (*)())(func))();
+ 
+ uint64_t get_dock_spaces_offset(NSOperatingSystemVersion os_version) {
+-    if (os_version.majorVersion == 26) {
++    if (os_version.majorVersion == 27) {
++        // The arm64e.x1 slice places the dock.spaces load at 0x2fdc0; starting at 0x30000 skips it
++        // and lands on an adjacent global (the mouseMoved: receiver) instead.
++        return 0x20000;
++    } else if (os_version.majorVersion == 26) {
+         return 0x30000;
+     } else if (os_version.majorVersion == 15) {
+         return os_version.minorVersion >= 4 ? 0x1f0000 : 0x200000;
+@@ -21,7 +25,9 @@ uint64_t get_dock_spaces_offset(NSOperatingSystemVersion os_version) {
+ }
+ 
+ uint64_t get_dppm_offset(NSOperatingSystemVersion os_version) {
+-    if (os_version.majorVersion == 26) {
++    if (os_version.majorVersion == 27) {
++        return 0x40000;
++    } else if (os_version.majorVersion == 26) {
+         return 0x70000;
+     } else if (os_version.majorVersion == 15) {
+         return 0x250000;
+@@ -37,7 +43,10 @@ uint64_t get_dppm_offset(NSOperatingSystemVersion os_version) {
+ }
+ 
+ uint64_t get_fix_animation_offset(NSOperatingSystemVersion os_version) {
+-    if (os_version.majorVersion == 26) {
++    if (os_version.majorVersion == 27) {
++        // Covers 27.0 (0x227508) through 27.2 (0x188fdc) on both arm64e slices.
++        return 0x170000;
++    } else if (os_version.majorVersion == 26) {
+         return 0x250000;
+     } else if (os_version.majorVersion == 15) {
+         return 0x250000;
+@@ -53,7 +62,10 @@ uint64_t get_fix_animation_offset(NSOperatingSystemVersion os_version) {
+ }
+ 
+ uint64_t get_add_space_offset(NSOperatingSystemVersion os_version) {
+-    if (os_version.majorVersion == 26) {
++    if (os_version.majorVersion == 27) {
++        // Covers 27.0 (0x228cbc) through 27.2 (0x18a750) on both arm64e slices.
++        return 0x170000;
++    } else if (os_version.majorVersion == 26) {
+         return 0x250000;
+     } else if (os_version.majorVersion == 15) {
+         return 0x250000;
+@@ -69,7 +81,10 @@ uint64_t get_add_space_offset(NSOperatingSystemVersion os_version) {
+ }
+ 
+ uint64_t get_remove_space_offset(NSOperatingSystemVersion os_version) {
+-    if (os_version.majorVersion == 26) {
++    if (os_version.majorVersion == 27) {
++        // Covers 27.0 (0x18b9a0) through 27.2 (0x12dbcc) on both arm64e slices.
++        return 0x120000;
++    } else if (os_version.majorVersion == 26) {
+         return 0x1e0000;
+     } else if (os_version.majorVersion == 15) {
+         return 0x1c0000;
+@@ -85,7 +100,10 @@ uint64_t get_remove_space_offset(NSOperatingSystemVersion os_version) {
+ }
+ 
+ uint64_t get_move_space_offset(NSOperatingSystemVersion os_version) {
+-    if (os_version.majorVersion == 26) {
++    if (os_version.majorVersion == 27) {
++        // Covers 27.0 (0x18a2b4) through 27.2 (0x12bc40) on both arm64e slices.
++        return 0x100000;
++    } else if (os_version.majorVersion == 26) {
+         return 0x1c0000;
+     } else if (os_version.majorVersion == 15) {
+         return 0x1c0000;
+@@ -101,7 +119,7 @@ uint64_t get_move_space_offset(NSOperatingSystemVersion os_version) {
+ }
+ 
+ uint64_t get_set_front_window_offset(NSOperatingSystemVersion os_version) {
+-    if (os_version.majorVersion == 26) {
++    if (os_version.majorVersion == 26 || os_version.majorVersion == 27) {
+         return 0x10000;
+     } else if (os_version.majorVersion == 15) {
+         return 0x35000;
+@@ -117,7 +135,7 @@ uint64_t get_set_front_window_offset(NSOperatingSystemVersion os_version) {
+ }
+ 
+ const char *get_dock_spaces_pattern(NSOperatingSystemVersion os_version) {
+-    if (os_version.majorVersion == 26) {
++    if (os_version.majorVersion == 26 || os_version.majorVersion == 27) {
+         // Pulling out of doBindingCommand:display (search decompiled text in ghidra) function.
+         return "?8 ?? ?? ?? 08 ?? ?? 91 00 01 40 F9 E2 03 13 AA ?? ?? ?? 94 ?? ?? ?? ?? 08";
+     } else if (os_version.majorVersion == 15) {
+@@ -137,7 +155,7 @@ const char *get_dock_spaces_pattern(NSOperatingSystemVersion os_version) {
+ }
+ 
+ const char *get_dppm_pattern(NSOperatingSystemVersion os_version) {
+-    if (os_version.majorVersion == 26) {
++    if (os_version.majorVersion == 26 || os_version.majorVersion == 27) {
+         //Pulling from function 'DPRemoteConnection::_handleEvent:'
+         return "?? ?? 00 ?? 08 ?? ?? 91 00 01 40 F9 E2 03 16 AA E3 03 19 AA ?? ?? ?? 94";
+     } else if (os_version.majorVersion == 15) {
+@@ -157,7 +175,7 @@ const char *get_dppm_pattern(NSOperatingSystemVersion os_version) {
+ }
+ 
+ const char *get_fix_animation_pattern(NSOperatingSystemVersion os_version) {
+-    if (os_version.majorVersion == 26) {
++    if (os_version.majorVersion == 26 || os_version.majorVersion == 27) {
+         return "00 10 6A 1E A8 ?? ?? D1 ?? 01 ?? F8";
+     } else if (os_version.majorVersion == 15) {
+         return "00 10 6A 1E A8 ?? ?? D1 ?? 01 ?? F8";
+@@ -173,7 +191,10 @@ const char *get_fix_animation_pattern(NSOperatingSystemVersion os_version) {
+ }
+ 
+ const char *get_add_space_pattern(NSOperatingSystemVersion os_version) {
+-    if (os_version.majorVersion == 26) {
++    if (os_version.majorVersion == 27) {
++        // First instruction is pacibsp (7F 23 03 D5) on arm64e and pacibsppc (FE A7 C1 DA) on arm64e.x1.
++        return "?? ?? ?? ?? E1 03 1E AA ?? ?? ?? 97 FE 03 01 AA ?? ?? ?? A9 FD 43 01 91 F3 03 14 AA F5 03 00 AA 96 8E 43 F8";
++    } else if (os_version.majorVersion == 26) {
+         if (os_version.minorVersion >= 4) {
+             return "7F 23 03 D5 E1 03 1E AA ?? ?? ?? 97 FE 03 01 AA FD 7B 05 A9 FD 43 01 91 F3 03 14 AA F5 03";
+         }
+@@ -192,7 +213,9 @@ const char *get_add_space_pattern(NSOperatingSystemVersion os_version) {
+ }
+ 
+ const char *get_remove_space_pattern(NSOperatingSystemVersion os_version) {
+-    if (os_version.majorVersion == 26) {
++    if (os_version.majorVersion == 27) {
++        return "?? ?? ?? ?? FF ?? ?? D1 FC ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? A9 FD ?? ?? 91 ?? 03 03 AA F5 03 02 AA F4 03 01 AA";
++    } else if (os_version.majorVersion == 26) {
+         return "7F 23 03 D5 FF ?? ?? D1 FC ?? ?? A9 FA ?? ?? A9 F8 ?? ?? A9 F6 ?? ?? A9 F4 ?? ?? A9 FD ?? ?? A9 FD ?? ?? 91 ?? 03 03 AA F5 03 02 AA F4 03 01 AA";
+     } else if (os_version.majorVersion == 15) {
+         return "7F 23 03 D5 FF 83 ?? D1 FC 6F ?? A9 FA 67 ?? A9 F8 5F ?? A9 F6 57 ?? A9 F4 4F ?? A9 FD 7B ?? A9 FD 43 ?? 91 ?? 03 03 AA ?? 03 02 AA ?? 03 01 AA ?? 03 00 AA ?? ?? ?? AA";
+@@ -208,7 +231,11 @@ const char *get_remove_space_pattern(NSOperatingSystemVersion os_version) {
+ }
+ 
+ const char *get_move_space_pattern(NSOperatingSystemVersion os_version) {
+-    if (os_version.majorVersion == 26) {
++    if (os_version.majorVersion == 27) {
++        // NOTE: Not the Tahoe mover; the Swift handler the Dock runs when WindowManager.app reports a
++        // SpaceChange.movedToDisplay, called on the Dock spaces controller (see space_move_to_display_index).
++        return "?? ?? ?? ?? E5 03 1E AA ?? ?? ?? 97 FE 03 05 AA FD 7B ?? A9 FD ?? ?? 91 F6 03 14 AA F7 03 04 AA F4 03 03 AA F8 03 02 AA F9 03 01 AA E1 03 16 AA";
++    } else if (os_version.majorVersion == 26) {
+         return "7F 23 03 D5 E3 03 1E AA ?? ?? ?? 97 FE 03 03 AA FD 7B ?? A9 FD ?? ?? 91 F6 03 14 AA";
+     } else if (os_version.majorVersion == 15) {
+         return "7F 23 03 D5 E3 03 1E AA ?? ?? FF 97 FE 03 03 AA FD 7B 06 A9 FD 83 01 91 F6 03 14 AA F4 03 02 AA FB 03 01 AA FA 03 00 AA ?? 13 00 ?? E8 ?? ?? F9 19 68 68 F8 E0 03 19 AA E1 03 16 AA";
+@@ -228,7 +255,9 @@ const char *get_move_space_pattern(NSOperatingSystemVersion os_version) {
+ }
+ 
+ const char *get_set_front_window_pattern(NSOperatingSystemVersion os_version) {
+-    if (os_version.majorVersion == 26) {
++    if (os_version.majorVersion == 27) {
++        return "?? ?? ?? 34 ?? ?? ?? ?? FF C3 01 D1 ?? ?? ?? A9 ?? ?? ?? A9 ?? ?? ?? A9 FD 83 01 91 F3 03 01 AA F5 03 00 AA";
++    } else if (os_version.majorVersion == 26) {
+         return "21 ?? ?? 34 7F 23 03 D5 FF ?? 01 D1 F6 ?? 04 A9 F4 ?? 05 A9 FD ?? 06 A9 FD ?? 01 91";
+     } else if (os_version.majorVersion == 15) {
+         return "7F 23 03 D5 FF ?? 02 D1 F6 57 ?? A9 F4 4F ?? A9 FD 7B ?? A9 FD ?? 02 91 ?? ?? 00 ?? 08 ?? ?? F9";
+diff --git a/src/osax/common.h b/src/osax/common.h
+index 2941071..0bf3de9 100644
+--- a/src/osax/common.h
++++ b/src/osax/common.h
+@@ -4,7 +4,7 @@
+ #define SA_SOCKET_PATH_FMT "/tmp/yabai-sa_%s.socket"
+ #define SA_SOCKET_BUFF_LEN 0x1000
+ 
+-#define OSAX_VERSION                "2.1.30"
++#define OSAX_VERSION                "2.1.34.1"
+ 
+ #define OSAX_ATTRIB_DOCK_SPACES     0x01
+ #define OSAX_ATTRIB_DPPM            0x02
+diff --git a/src/osax/payload.m b/src/osax/payload.m
+index b4d6768..ec1a511 100644
+--- a/src/osax/payload.m
++++ b/src/osax/payload.m
+@@ -43,6 +43,8 @@
+ 
+ extern int SLSMainConnectionID(void);
+ extern CGError SLSGetConnectionPSN(int cid, ProcessSerialNumber *psn);
++extern CGError _SLPSSetFrontProcessWithOptions(ProcessSerialNumber *psn, uint32_t wid, uint32_t mode);
++#define kCPSNoWindows 0x400
+ extern CGError SLSGetWindowAlpha(int cid, uint32_t wid, float *alpha);
+ extern CGError SLSSetWindowAlpha(int cid, uint32_t wid, float alpha);
+ extern OSStatus SLSMoveWindowWithGroup(int cid, uint32_t wid, CGPoint *point);
+@@ -57,6 +59,8 @@ extern CGError SLSOrderWindow(int cid, uint32_t wid, int order, uint32_t rel_wid
+ extern void SLSManagedDisplaySetCurrentSpace(int cid, CFStringRef display_ref, uint64_t sid);
+ extern uint64_t SLSManagedDisplayGetCurrentSpace(int cid, CFStringRef display_ref);
+ extern CFStringRef SLSCopyManagedDisplayForSpace(int cid, uint64_t sid);
++extern CFArrayRef SLSCopyManagedDisplaySpaces(int cid);
++extern CGError SLSMoveManagedSpaceToDisplayIndex(int cid, uint64_t sid, CFStringRef display_uuid, uint32_t index);
+ extern void SLSMoveWindowsToManagedSpace(int cid, CFArrayRef window_list, uint64_t sid);
+ extern void SLSShowSpaces(int cid, CFArrayRef space_list);
+ extern void SLSHideSpaces(int cid, CFArrayRef space_list);
+@@ -86,6 +90,19 @@ static uint64_t move_space_fp;
+ static uint64_t set_front_window_fp;
+ static uint64_t animation_time_addr;
+ static bool macOSSequoia;
++static bool macOSGoldenGate;
++
++//
++// NOTE: Since macOS 27, move_space_fp is a Swift method of the Dock spaces controller and takes
++// the display UUID as a Swift String. Strings are created with String(cString:) and released
++// through the Swift runtime; both are resolved when the payload loads.
++//
++
++struct swift_string { uint64_t bits; void *object; };
++typedef struct swift_string (*swift_string_create_call)(const char *cstring) __attribute__((swiftcall));
++typedef void (*swift_bridge_object_release_call)(void *object);
++static swift_string_create_call swift_string_create;
++static swift_bridge_object_release_call swift_bridge_object_release;
+ 
+ static pthread_t daemon_thread;
+ static int daemon_sockfd;
+@@ -238,6 +255,12 @@ static bool verify_os_version(NSOperatingSystemVersion os_version)
+         NSLog(@"[yabai-sa] Detected Tahoe Preview... flagging 'macOSSequoia=true.'");
+         macOSSequoia = true;
+         return true; // Tahoe preview
++    } else if (os_version.majorVersion == 27) {
++
++        NSLog(@"[yabai-sa] Detected Golden Gate (26A5353q, 26A5368g, 26A5378j, 26A5378n, 26A5388g, 26A5406e, 26A5416b, 26A428, 26A434, 26B123)... flagging 'macOSSequoia=true.'");
++        macOSSequoia = true;
++        macOSGoldenGate = true;
++        return true; // Golden Gate (26A5353q, 26A5368g, 26A5378j, 26A5378n, 26A5388g, 26A5406e, 26A5416b, 26A428, 26A434, 26B123)
+     }
+ 
+     NSLog(@"[yabai-sa] spaces functionality is only supported on macOS Big Sur 11.0.0+, Monterey 12.0.0+, Ventura 13.0.0+, Sonoma 14.0.0+, and Sequoia 15.0");
+@@ -256,6 +279,12 @@ static bool verify_os_version(NSOperatingSystemVersion os_version)
+         NSLog(@"[yabai-sa] Detected Tahoe Preview... flagging 'macOSSequoia=true.'");
+         macOSSequoia = true;
+         return true; // Tahoe preview
++    } else if (os_version.majorVersion == 27) {
++
++        NSLog(@"[yabai-sa] Detected Golden Gate (26A5353q, 26A5368g, 26A5378j, 26A5378n, 26A5388g, 26A5406e, 26A5416b, 26A428, 26A434, 26B123)... flagging 'macOSSequoia=true.'");
++        macOSSequoia = true;
++        macOSGoldenGate = true;
++        return true; // Golden Gate (26A5353q, 26A5368g, 26A5378j, 26A5378n, 26A5388g, 26A5406e, 26A5416b, 26A428, 26A434, 26B123)
+     }
+ 
+     NSLog(@"[yabai-sa] spaces functionality is only supported on macOS Monterey 12.0.0+, and Ventura 13.0.0+, Sonoma 14.0.0+, and Sequoia 15.0");
+@@ -290,7 +319,7 @@ static void init_instances()
+     uint64_t dppm_addr = hex_find_seq(baseaddr + get_dppm_offset(os_version), get_dppm_pattern(os_version));
+     if (dppm_addr == 0) {
+         dp_desktop_picture_manager = nil;
+-        NSLog(@"[yabai-sa] could not locate pointer to dppm! moving spaces will not work!");
++        if (!macOSGoldenGate) NSLog(@"[yabai-sa] could not locate pointer to dppm! moving spaces will not work!");
+     } else {
+ #ifdef __x86_64__
+         uint32_t dppm_offset = *(int32_t *)dppm_addr;
+@@ -362,6 +391,15 @@ static void init_instances()
+ #endif
+     }
+ 
++    if (macOSGoldenGate && move_space_fp) {
++        swift_string_create = (swift_string_create_call) dlsym(RTLD_DEFAULT, "$sSS7cStringSSSPys4Int8VG_tcfC");
++        swift_bridge_object_release = (swift_bridge_object_release_call) dlsym(RTLD_DEFAULT, "swift_bridgeObjectRelease");
++        if (!swift_string_create || !swift_bridge_object_release) {
++            NSLog(@"[yabai-sa] failed to resolve the Swift runtime; moving spaces will not work!");
++            move_space_fp = 0;
++        }
++    }
++
+     uint64_t set_front_window_addr = hex_find_seq(baseaddr + get_set_front_window_offset(os_version), get_set_front_window_pattern(os_version));
+     if (set_front_window_addr == 0x0) {
+         NSLog(@"[yabai-sa] failed to get pointer to setFrontWindow function..");
+@@ -457,9 +495,92 @@ static inline id display_space_for_space_with_id(uint64_t space_id)
+     return nil;
+ }
+ 
++//
++// NOTE: Since macOS 27, Mission Control runs in WindowManager.app. It moves a space in WindowServer
++// and then reports a SpaceChange.movedToDisplay to the Dock, whose handler brings the Dock's own
++// model of the spaces in line. The payload does the same: SLSMoveManagedSpaceToDisplayIndex, then
++// that handler on the main queue, where the Dock applies those reports. When the handler rejects
++// the change, the Dock rebuilds its spaces from WindowServer with refreshSpacesIfNeeded; so do we.
++//
++
++typedef uint64_t (*space_moved_to_display_call)(uint64_t space_id, uint64_t display_uuid_bits, void *display_uuid_object, uint64_t after_space_id, uint8_t after_space_is_nil, void *dock_spaces __attribute__((swift_context))) __attribute__((swiftcall));
++
++static bool space_move_index(CFStringRef source_display_uuid, CFStringRef dest_display_uuid, uint64_t space_id, uint64_t after_space_id, uint32_t *index)
++{
++    bool found = false;
++    bool source_keeps_user_space = CFEqual(source_display_uuid, dest_display_uuid);
++
++    CFArrayRef display_spaces_ref = SLSCopyManagedDisplaySpaces(SLSMainConnectionID());
++    if (!display_spaces_ref) return false;
++
++    for (CFIndex i = 0; i < CFArrayGetCount(display_spaces_ref); ++i) {
++        CFDictionaryRef display_ref = CFArrayGetValueAtIndex(display_spaces_ref, i);
++        CFStringRef identifier = CFDictionaryGetValue(display_ref, CFSTR("Display Identifier"));
++        if (!identifier) continue;
++
++        bool is_source = CFEqual(identifier, source_display_uuid);
++        bool is_dest = CFEqual(identifier, dest_display_uuid);
++        if (!is_source && !is_dest) continue;
++
++        CFArrayRef spaces_ref = CFDictionaryGetValue(display_ref, CFSTR("Spaces"));
++        if (!spaces_ref) continue;
++
++        //
++        // NOTE: The index is the position space_id takes after the move, counted among the other
++        // spaces of the destination display. A move must also leave a user space on the source.
++        //
++
++        uint32_t position = 0;
++        for (CFIndex j = 0; j < CFArrayGetCount(spaces_ref); ++j) {
++            CFDictionaryRef space_ref = CFArrayGetValueAtIndex(spaces_ref, j);
++            CFNumberRef sid_ref = CFDictionaryGetValue(space_ref, CFSTR("id64"));
++            CFNumberRef type_ref = CFDictionaryGetValue(space_ref, CFSTR("type"));
++
++            uint64_t sid = 0;
++            if (!sid_ref || !CFNumberGetValue(sid_ref, kCFNumberSInt64Type, &sid)) continue;
++            if (sid == space_id) continue;
++
++            int type = -1;
++            if (is_source && type_ref && CFNumberGetValue(type_ref, kCFNumberIntType, &type) && type == 0) {
++                source_keeps_user_space = true;
++            }
++
++            if (!is_dest) continue;
++
++            ++position;
++            if (sid == after_space_id) {
++                *index = position;
++                found = true;
++            }
++        }
++    }
++
++    CFRelease(display_spaces_ref);
++    return found && source_keeps_user_space;
++}
++
++static void space_move_to_display_index(uint64_t source_space_id, uint64_t dest_space_id, CFStringRef dest_display_uuid, uint32_t index)
++{
++    char uuid[64];
++    if (!CFStringGetCString(dest_display_uuid, uuid, sizeof(uuid), kCFStringEncodingUTF8)) return;
++    struct swift_string display_uuid = swift_string_create(uuid);
++
++    dispatch_sync(dispatch_get_main_queue(), ^{
++        SLSMoveManagedSpaceToDisplayIndex(SLSMainConnectionID(), source_space_id, dest_display_uuid, index);
++
++        uint64_t applied = ((space_moved_to_display_call) move_space_fp)(source_space_id, display_uuid.bits, display_uuid.object, dest_space_id, 0, dock_spaces);
++        swift_bridge_object_release(display_uuid.object);
++
++        if (!(applied & 1) && [dock_spaces respondsToSelector:@selector(refreshSpacesIfNeeded)]) {
++            ((void (*)(id, SEL)) objc_msgSend)(dock_spaces, @selector(refreshSpacesIfNeeded));
++        }
++    });
++}
++
+ static void do_space_move(char *message)
+ {
+-    if (dock_spaces == nil || dp_desktop_picture_manager == nil || move_space_fp == 0) return;
++    if (dock_spaces == nil || move_space_fp == 0) return;
++    if (!macOSGoldenGate && dp_desktop_picture_manager == nil) return;
+ 
+     uint64_t source_space_id, dest_space_id, source_prev_space_id;
+     unpack(source_space_id);
+@@ -470,18 +591,34 @@ static void do_space_move(char *message)
+     unpack(focus_dest_space);
+ 
+     CFStringRef source_display_uuid = SLSCopyManagedDisplayForSpace(SLSMainConnectionID(), source_space_id);
+-    id source_space = space_for_display_with_id(source_display_uuid, source_space_id);
+-    id source_display_space = display_space_for_display_uuid(source_display_uuid);
++    if (!source_display_uuid) return;
+ 
+     CFStringRef dest_display_uuid = SLSCopyManagedDisplayForSpace(SLSMainConnectionID(), dest_space_id);
+-    id dest_space = space_for_display_with_id(dest_display_uuid, dest_space_id);
+-    unsigned dest_display_id = ((unsigned (*)(id, SEL, id)) objc_msgSend)(dock_spaces, @selector(displayIDForSpace:), dest_space);
++    if (!dest_display_uuid) {
++        CFRelease(source_display_uuid);
++        return;
++    }
++
++    uint32_t dest_index = 0;
++    if (macOSGoldenGate && !space_move_index(source_display_uuid, dest_display_uuid, source_space_id, dest_space_id, &dest_index)) {
++        goto out;
++    }
++
++    id source_space = space_for_display_with_id(source_display_uuid, source_space_id);
++    id source_display_space = display_space_for_display_uuid(source_display_uuid);
+     id dest_display_space = display_space_for_display_uuid(dest_display_uuid);
+ 
++    //
++    // NOTE: The Dock expects every display to have a current space; never store nil there,
++    // e.g. when source_prev_space_id is not a space of the source display.
++    //
++
+     if (source_prev_space_id) {
++        id new_source_space = space_for_display_with_id(source_display_uuid, source_prev_space_id);
++        if (!new_source_space) goto out;
++
+         NSArray *ns_source_space = @[ @(source_space_id) ];
+         NSArray *ns_dest_space = @[ @(source_prev_space_id) ];
+-        id new_source_space = space_for_display_with_id(source_display_uuid, source_prev_space_id);
+         SLSShowSpaces(SLSMainConnectionID(), (__bridge CFArrayRef) ns_dest_space);
+         SLSHideSpaces(SLSMainConnectionID(), (__bridge CFArrayRef) ns_source_space);
+         SLSManagedDisplaySetCurrentSpace(SLSMainConnectionID(), source_display_uuid, source_prev_space_id);
+@@ -490,16 +627,23 @@ static void do_space_move(char *message)
+         [ns_source_space release];
+     }
+ 
+-    asm__call_move_space(source_space, dest_space, dest_display_uuid, dock_spaces, move_space_fp);
++    if (macOSGoldenGate) {
++        space_move_to_display_index(source_space_id, dest_space_id, dest_display_uuid, dest_index);
++    } else {
++        id dest_space = space_for_display_with_id(dest_display_uuid, dest_space_id);
++        unsigned dest_display_id = ((unsigned (*)(id, SEL, id)) objc_msgSend)(dock_spaces, @selector(displayIDForSpace:), dest_space);
+ 
+-    dispatch_sync(dispatch_get_main_queue(), ^{
+-        ((void (*)(id, SEL, id, unsigned, CFStringRef)) objc_msgSend)(dp_desktop_picture_manager, @selector(moveSpace:toDisplay:displayUUID:), source_space, dest_display_id, dest_display_uuid);
+-    });
++        asm__call_move_space(source_space, dest_space, dest_display_uuid, dock_spaces, move_space_fp);
++
++        dispatch_sync(dispatch_get_main_queue(), ^{
++            ((void (*)(id, SEL, id, unsigned, CFStringRef)) objc_msgSend)(dp_desktop_picture_manager, @selector(moveSpace:toDisplay:displayUUID:), source_space, dest_display_id, dest_display_uuid);
++        });
++    }
+ 
+-    if (focus_dest_space) {
++    if (focus_dest_space && source_space) {
+         uint64_t new_source_space_id = SLSManagedDisplayGetCurrentSpace(SLSMainConnectionID(), source_display_uuid);
+         id new_source_space = space_for_display_with_id(source_display_uuid, new_source_space_id);
+-        set_ivar_value(source_display_space, "_currentSpace", [new_source_space retain]);
++        if (new_source_space) set_ivar_value(source_display_space, "_currentSpace", [new_source_space retain]);
+ 
+         NSArray *ns_dest_monitor_space = @[ @(dest_space_id) ];
+         SLSHideSpaces(SLSMainConnectionID(), (__bridge CFArrayRef) ns_dest_monitor_space);
+@@ -508,6 +652,7 @@ static void do_space_move(char *message)
+         [ns_dest_monitor_space release];
+     }
+ 
++out:
+     CFRelease(source_display_uuid);
+     CFRelease(dest_display_uuid);
+ }
+@@ -564,11 +709,21 @@ static void do_space_focus(char *message)
+     uint64_t dest_space_id;
+     unpack(dest_space_id);
+ 
++    ProcessSerialNumber front_psn;
++    unpack(front_psn);
++
+     if (dest_space_id) {
+         CFStringRef dest_display = SLSCopyManagedDisplayForSpace(SLSMainConnectionID(), dest_space_id);
+-        id source_space = macOSSequoia
+-                        ? ((id (*)(id, SEL, CFStringRef)) objc_msgSend)(dock_spaces, @selector(currentSpaceForDisplayUUID:), dest_display)
+-                        : ((id (*)(id, SEL, CFStringRef)) objc_msgSend)(dock_spaces, @selector(currentSpaceforDisplayUUID:), dest_display);
++        id source_space;
++        if (macOSSequoia && ![dock_spaces respondsToSelector:@selector(currentSpaceForDisplayUUID:)]) {
++            // NOTE: macOS 27.2 replaced currentSpaceForDisplayUUID: with currentSpaceForDisplay:, which takes a CGDirectDisplayID.
++            unsigned dest_display_id = ((unsigned (*)(id, SEL, uint64_t)) objc_msgSend)(dock_spaces, @selector(displayForSPID:), dest_space_id);
++            source_space = ((id (*)(id, SEL, unsigned)) objc_msgSend)(dock_spaces, @selector(currentSpaceForDisplay:), dest_display_id);
++        } else {
++            source_space = macOSSequoia
++                         ? ((id (*)(id, SEL, CFStringRef)) objc_msgSend)(dock_spaces, @selector(currentSpaceForDisplayUUID:), dest_display)
++                         : ((id (*)(id, SEL, CFStringRef)) objc_msgSend)(dock_spaces, @selector(currentSpaceforDisplayUUID:), dest_display);
++        }
+         uint64_t source_space_id = get_space_id(source_space);
+ 
+         if (source_space_id != dest_space_id) {
+@@ -581,6 +736,10 @@ static void do_space_focus(char *message)
+                     SLSShowSpaces(SLSMainConnectionID(), (__bridge CFArrayRef) ns_dest_space);
+                     SLSHideSpaces(SLSMainConnectionID(), (__bridge CFArrayRef) ns_source_space);
+                     SLSManagedDisplaySetCurrentSpace(SLSMainConnectionID(), dest_display, dest_space_id);
++                    if (front_psn.highLongOfPSN || front_psn.lowLongOfPSN) {
++                        // NOTE: Sent on the connection that switched the space, so that the WindowServer handles it right after the switch.
++                        _SLPSSetFrontProcessWithOptions(&front_psn, 0, kCPSNoWindows);
++                    }
+                     set_ivar_value(display_space, "_currentSpace", [dest_space retain]);
+                     [ns_dest_space release];
+                     [ns_source_space release];
+diff --git a/src/sa.m b/src/sa.m
+index 45022b0..1aa2de8 100644
+--- a/src/sa.m
++++ b/src/sa.m
+@@ -5,6 +5,7 @@ extern int csr_get_active_config(uint32_t *config);
+ #define CSR_ALLOW_TASK_FOR_PID    0x04
+ 
+ extern char g_sa_socket_file[MAXLEN];
++extern struct process_manager g_process_manager;
+ 
+ static char osax_base_dir[MAXLEN];
+ static char osax_contents_dir[MAXLEN];
+@@ -267,6 +268,22 @@ out:
+     return result;
+ }
+ 
++static uint32_t scripting_addition_required_attrib(void)
++{
++    NSOperatingSystemVersion os_version = [[NSProcessInfo processInfo] operatingSystemVersion];
++
++    //
++    // NOTE: macOS 27.2 removed DPDesktopPictureManager, whose work the macOS 27 move_space handler
++    // now covers, and the CoreDockWindows message behind setFrontWindow, which yabai does not use.
++    //
++
++    if (os_version.majorVersion == 27 && os_version.minorVersion >= 2) {
++        return OSAX_ATTRIB_ALL & ~(OSAX_ATTRIB_DPPM | OSAX_ATTRIB_SET_WINDOW);
++    }
++
++    return OSAX_ATTRIB_ALL;
++}
++
+ static int scripting_addition_perform_validation(void)
+ {
+     uint32_t attrib = 0;
+@@ -279,7 +296,8 @@ static int scripting_addition_perform_validation(void)
+     }
+ 
+     if (string_equals(version, OSAX_VERSION)) {
+-        if ((attrib & OSAX_ATTRIB_ALL) == OSAX_ATTRIB_ALL) {
++        uint32_t required = scripting_addition_required_attrib();
++        if ((attrib & required) == required) {
+             notify("scripting-addition", "payload v%s", version);
+             return 0;
+         }
+@@ -441,8 +459,23 @@ static bool scripting_addition_send_bytes(char *bytes, int length)
+ 
+ bool scripting_addition_focus_space(uint64_t sid)
+ {
++    //
++    // NOTE: When the current space changes, the WindowServer of macOS 27 makes another application the
++    // front process. On a space without windows that application raises a window on a different space,
++    // and macOS switches back to it. The payload makes Finder the front process right after the switch
++    // instead, as yabai does when the last window leaves a space.
++    //
++
++    ProcessSerialNumber front_psn = {0};
++    if (workspace_is_macos_goldengate()) {
++        int window_count = 0;
++        space_window_list(sid, &window_count, false);
++        if (!window_count) front_psn = g_process_manager.finder_psn;
++    }
++
+     sa_payload_init();
+     pack(sid);
++    pack(front_psn);
+     return sa_payload_send(SA_OPCODE_SPACE_FOCUS);
+ }
+ 
+diff --git a/src/event_loop.c b/src/event_loop.c
+index 10483df..d3dbd92 100644
+--- a/src/event_loop.c
++++ b/src/event_loop.c
+@@ -713,8 +713,10 @@ static EVENT_HANDLER(WINDOW_MOVED)
+                          &&
+                    (!node->zoom || AX_DIFF(node->zoom->area.x, new_origin.x) ||
+                                    AX_DIFF(node->zoom->area.y, new_origin.y))) {
+-                    if (space_is_visible(view->sid)) {
++                    if (space_is_visible(view->sid) && !mission_control_defers_layout()) {
+                         window_node_flush(node);
++                    } else if (mission_control_defers_layout() && window_space(window->id) != view->sid) {
++                        window_manager_correct_for_mission_control_changes(&g_space_manager, &g_window_manager);
+                     } else {
+                         view_set_flag(view, VIEW_IS_DIRTY);
+                     }
+@@ -816,8 +818,10 @@ static EVENT_HANDLER(WINDOW_RESIZED)
+                                        AX_DIFF(node->zoom->area.y, new_frame.origin.y)   ||
+                                        AX_DIFF(node->zoom->area.w, new_frame.size.width) ||
+                                        AX_DIFF(node->zoom->area.h, new_frame.size.height))) {
+-                        if (space_is_visible(view->sid)) {
++                        if (space_is_visible(view->sid) && !mission_control_defers_layout()) {
+                             window_node_flush(node);
++                        } else if (mission_control_defers_layout() && window_space(window->id) != view->sid) {
++                            window_manager_correct_for_mission_control_changes(&g_space_manager, &g_window_manager);
+                         } else {
+                             view_set_flag(view, VIEW_IS_DIRTY);
+                         }
+@@ -1492,8 +1496,18 @@ static EVENT_HANDLER(MISSION_CONTROL_SHOW_DESKTOP)
+ 
+ static EVENT_HANDLER(MISSION_CONTROL_ENTER)
+ {
++    if (workspace_is_macos_goldengate()) {
++        if (mission_control_is_active()) return;
++
++        enum mission_control_mode mode = mission_control_mode_goldengate();
++        if (mode == MISSION_CONTROL_MODE_INACTIVE) return;
++
++        g_mission_control_mode = mode;
++    } else {
++        g_mission_control_mode = MISSION_CONTROL_MODE_SHOW;
++    }
++
+     debug("%s:\n", __FUNCTION__);
+-    g_mission_control_mode = MISSION_CONTROL_MODE_SHOW;
+ 
+     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 0.1f * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
+         event_loop_post(&g_event_loop, MISSION_CONTROL_CHECK_FOR_EXIT, NULL, 0);
+@@ -1506,6 +1520,18 @@ static EVENT_HANDLER(MISSION_CONTROL_CHECK_FOR_EXIT)
+ {
+     if (!mission_control_is_active()) return;
+ 
++    if (workspace_is_macos_goldengate()) {
++        if (mission_control_mode_goldengate() == MISSION_CONTROL_MODE_INACTIVE) {
++            event_loop_post(&g_event_loop, MISSION_CONTROL_EXIT, NULL, 0);
++        } else {
++            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 0.1f * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
++                event_loop_post(&g_event_loop, MISSION_CONTROL_CHECK_FOR_EXIT, NULL, 0);
++            });
++        }
++
++        return;
++    }
++
+     CFArrayRef window_list = CGWindowListCopyWindowInfo(kCGWindowListOptionOnScreenOnly, 0);
+     int window_count = CFArrayGetCount(window_list);
+     bool found = false;
+@@ -1554,7 +1580,7 @@ static EVENT_HANDLER(MISSION_CONTROL_EXIT)
+         SLSSetMenuBarInsetAndAlpha(g_connection, 0, 1, alpha);
+     }
+ 
+-    if (g_mission_control_mode == MISSION_CONTROL_MODE_SHOW || g_mission_control_mode == MISSION_CONTROL_MODE_SHOW_ALL_WINDOWS) {
++    if (mission_control_defers_layout()) {
+         window_manager_correct_for_mission_control_changes(&g_space_manager, &g_window_manager);
+     }
+ 
+diff --git a/src/mission_control.c b/src/mission_control.c
+index 4c4d61e..650fd53 100644
+--- a/src/mission_control.c
++++ b/src/mission_control.c
+@@ -1,5 +1,6 @@
+ extern struct event_loop g_event_loop;
+ extern enum mission_control_mode g_mission_control_mode;
++extern int g_connection;
+ extern volatile uint64_t __last_cmd_tab_time;
+ 
+ #pragma clang diagnostic push
+@@ -14,6 +15,13 @@ static CONNECTION_CALLBACK(connection_handler)
+     } else if (type == 1328) {
+         uint64_t sid; memcpy(&sid, data, sizeof(uint64_t));
+         event_loop_post(&g_event_loop, SLS_SPACE_DESTROYED, (void *) (intptr_t) sid, 0);
++    } else if (type == 1325) {
++        uint32_t wid; memcpy(&wid, (uint8_t *) data + sizeof(uint64_t), sizeof(uint32_t));
++        int level = 0;
++        SLSGetWindowLevel(g_connection, wid, &level);
++        if (level == 14 || level == 18 || level == 19) {
++            event_loop_post(&g_event_loop, MISSION_CONTROL_ENTER, NULL, 0);
++        }
+     } else if (type == 808) {
+         uint32_t wid; memcpy(&wid, data, sizeof(uint32_t));
+         event_loop_post(&g_event_loop, SLS_WINDOW_ORDERED, (void *) (intptr_t) wid, 0);
+@@ -109,3 +117,42 @@ static inline bool mission_control_is_active(void)
+ {
+     return g_mission_control_mode != MISSION_CONTROL_MODE_INACTIVE;
+ }
++
++static inline bool mission_control_defers_layout(void)
++{
++    return g_mission_control_mode == MISSION_CONTROL_MODE_SHOW || g_mission_control_mode == MISSION_CONTROL_MODE_SHOW_ALL_WINDOWS;
++}
++
++static enum mission_control_mode mission_control_mode_goldengate(void)
++{
++    enum mission_control_mode mode = MISSION_CONTROL_MODE_INACTIVE;
++
++    CFArrayRef window_list = CGWindowListCopyWindowInfo(kCGWindowListOptionOnScreenOnly, 0);
++    if (!window_list) return mode;
++
++    int window_count = CFArrayGetCount(window_list);
++    for (int i = 0; i < window_count; ++i) {
++        CFDictionaryRef dictionary = CFArrayGetValueAtIndex(window_list, i);
++
++        CFStringRef owner = CFDictionaryGetValue(dictionary, kCGWindowOwnerName);
++        if (!owner || !CFEqual(CFSTR("WindowManager"), owner)) continue;
++
++        CFNumberRef layer_ref = CFDictionaryGetValue(dictionary, kCGWindowLayer);
++        if (!layer_ref) continue;
++
++        int layer = 0;
++        CFNumberGetValue(layer_ref, kCFNumberIntType, &layer);
++
++        if (layer == 14) {
++            mode = MISSION_CONTROL_MODE_SHOW_ALL_WINDOWS;
++            break;
++        } else if (layer == 19) {
++            mode = MISSION_CONTROL_MODE_SHOW_FRONT_WINDOWS;
++        } else if (layer == 18 && mode == MISSION_CONTROL_MODE_INACTIVE) {
++            mode = MISSION_CONTROL_MODE_SHOW_DESKTOP;
++        }
++    }
++
++    CFRelease(window_list);
++    return mode;
++}
+diff --git a/src/yabai.c b/src/yabai.c
+index c6db946..d776fb4 100644
+--- a/src/yabai.c
++++ b/src/yabai.c
+@@ -325,6 +325,10 @@ int main(int argc, char **argv)
+             SLSRegisterConnectionNotifyProc(g_connection, connection_handler, 1327, NULL);
+             SLSRegisterConnectionNotifyProc(g_connection, connection_handler, 1328, NULL);
+         }
++
++        if (workspace_is_macos_goldengate()) {
++            SLSRegisterConnectionNotifyProc(g_connection, connection_handler, 1325, NULL);
++        }
+     } else {
+         SLSRegisterConnectionNotifyProc(g_connection, connection_handler, 1204, NULL);
+     }

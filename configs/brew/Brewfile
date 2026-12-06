@@ -24,7 +24,8 @@ cask "font-iosevka"
 cask "font-hack-nerd-font"
 
 # Window management and the menu bar
-brew "asmvik/formulae/yabai"
+# The yabai release doesn't support macOS 27; configs/yabai/install.sh builds it from source there
+brew "asmvik/formulae/yabai" unless MacOS.version == "27"
 brew "asmvik/formulae/skhd"
 cask "hammerspoon"
 cask "monitorcontrol"

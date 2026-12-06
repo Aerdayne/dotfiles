@@ -9,6 +9,10 @@
       description: Check SIP is configured for yabai
 
 - shell:
+    - command: ./configs/yabai/install.sh
+      description: Build yabai on macOS 27 (the release doesn't support it)
+
+- shell:
     - command: ./configs/yabai/setup-yabai-sudoers.sh
       description: Configure yabai sudoers entry
 
