@@ -9,6 +9,7 @@
     "defaultMode": "auto"
   },
   "model": "opus",
+  "advisorModel": "fable",
   "autoCompactWindow": 400000,
   "env": {
     "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet"
