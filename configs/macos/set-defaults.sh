@@ -7,7 +7,24 @@ osascript -e 'tell application "System Settings" to quit' 2>/dev/null || true
 # Set desktop wallpaper folder with rotation
 # Note: requires Automation permission for Terminal in
 # System Settings > Privacy & Security > Automation
-osascript <<EOF || echo "Warning: could not set desktop wallpaper. Set it manually in System Settings > Wallpaper."
+if [ "$(sw_vers -productVersion | cut -d . -f 1)" = 27 ]; then
+    # On macOS 27 System Events stores a POSIX file as a folder that doesn't exist, and it can't set the rotation.
+    # A plain path is stored like a folder picked in System Settings, and macOS shuffles it on its own schedule
+    osascript -e "tell application \"System Events\" to tell every desktop to set pictures folder to \"$HOME/wallpapers\"" ||
+        echo "Warning: could not set desktop wallpaper. Set it manually in System Settings > Wallpaper."
+    # The screen saver shows the same folder, for a Mac where a profile forces one (we switch it off below).
+    # The Photos screen saver keeps its folder in its own container
+    photo_chooser="$HOME/Library/Containers/com.apple.ScreenSaver.iLife-Slideshow-Extension/Data/Library/Preferences/ByHost/com.apple.ScreenSaverPhotoChooser"
+    {
+        osascript -e 'tell application "System Events" to set current screen saver to screen saver "Photos"' &&
+            mkdir -p "$(dirname "$photo_chooser")" &&
+            defaults write "$photo_chooser" SelectedSource -int 4 && # 4 = a folder
+            defaults write "$photo_chooser" SelectedFolderPath -string "$HOME/wallpapers" &&
+            defaults write "$photo_chooser" CustomFolderDict -dict identifier "$HOME/wallpapers" name wallpapers &&
+            defaults write "$photo_chooser" ShufflesPhotos -bool true
+    } || echo "Warning: could not set the screen saver. Set it manually in System Settings > Wallpaper."
+else
+    osascript <<EOF || echo "Warning: could not set desktop wallpaper. Set it manually in System Settings > Wallpaper."
 tell application "System Events"
     tell every desktop
         set pictures folder to POSIX file "$HOME/wallpapers"
@@ -17,6 +34,7 @@ tell application "System Events"
     end tell
 end tell
 EOF
+fi
 
 # Dark mode, through System Events like the wallpaper so it applies without logging out
 osascript -e 'tell application "System Events" to tell appearance preferences to set dark mode to true' ||
@@ -116,13 +134,18 @@ defaults write com.apple.finder "AppleShowAllFiles" -bool "true" # Show hidden f
 defaults write com.apple.finder "ShowPathbar" -bool "true" # Show path bar in the Finder
 defaults write com.apple.finder "FXPreferredViewStyle" -string "Nlsv" # List view in the Finder, for folders without a view of their own
 defaults write com.apple.finder "CreateDesktop" -bool "false" # Hide all icons on desktop
+# Remove all widgets (a new Mac has three on its desktop). Hiding them with StandardHideWidgets isn't enough:
+# they come back whenever the desktop is shown
+defaults write com.apple.notificationcenterui widgets -dict instances "<array/>" vers "<integer>1</integer>"
 
 # Disable macOS Mission Control shortcuts that conflict with skhd
 # 79/80 = Move left/right a space (ctrl+left/right), 81/82 = same with ctrl+arrow
-defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 79 "{enabled = 0;}" 80 "{enabled = 0;}" 81 "{enabled = 0;}" 82 "{enabled = 0;}"
+# The values are XML so that they are stored as booleans and numbers: macOS ignores a shortcut stored as strings
+disabled="<dict><key>enabled</key><false/></dict>"
+defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 79 "$disabled" 80 "$disabled" 81 "$disabled" 82 "$disabled"
 
 # Switch input source with ctrl+cmd+tilde (60), disable the alternate shortcut (61)
-defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 60 '{ enabled = 1; value = { parameters = (96, 50, 1310720); type = standard; }; }' 61 '{enabled = 0;}'
+defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 60 "<dict><key>enabled</key><true/><key>value</key><dict><key>parameters</key><array><integer>96</integer><integer>50</integer><integer>1310720</integer></array><key>type</key><string>standard</string></dict></dict>" 61 "$disabled"
 
 # Keyboard
 defaults write -g InitialKeyRepeat -int 25 # Delay until key repeat (375ms)
@@ -143,6 +166,7 @@ defaults -currentHost write com.apple.screensaver idleTime -int 0
 
 killall Finder
 killall Dock
+killall NotificationCenter
 killall cfprefsd 2>/dev/null || true
 
 echo ""
