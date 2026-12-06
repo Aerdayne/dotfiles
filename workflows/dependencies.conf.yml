@@ -22,8 +22,8 @@
       description: Install missing brew packages (upgrades are left to brew upgrade, so re-running changes nothing)
 
 - shell:
-    - command: xattr -dr com.apple.quarantine /Applications/Alacritty.app 2>/dev/null || true
-      description: Remove Alacritty quarantine flag
+    - command: ./configs/alacritty/install.sh
+      description: Install Alacritty (Homebrew disabled its cask)
 
 - shell:
     - command: /opt/homebrew/bin/fish ./configs/wallpapers/download-wallpapers.sh
