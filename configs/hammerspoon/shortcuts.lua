@@ -198,8 +198,10 @@ local function readMenus(app, callback)
     end
     if not readerReady then return fallback() end
     tasks[key] = hs.task.new(READER, function(code, output)
+        -- The reader prints nothing when it fails (an app without a menu bar), and decoding that logs an error
+        if code ~= 0 then return fallback() end
         local ok, shortcuts = pcall(hs.json.decode, output)
-        if code == 0 and ok and shortcuts then finish(shortcuts) else fallback() end
+        if ok and shortcuts then finish(shortcuts) else fallback() end
     end, { tostring(app:pid()) })
     tasks[key]:start()
 end
@@ -784,8 +786,9 @@ end
 local typedKeys
 local function readTypedKeys()
     M.keysTask = hs.task.new(READER, function(code, output)
+        if code ~= 0 then return print("shortcuts: couldn't read the keyboard layout (exit " .. code .. ")") end
         local ok, keys = pcall(hs.json.decode, output)
-        if code == 0 and ok then typedKeys = keys end
+        if ok then typedKeys = keys end
     end, { "keys" })
     M.keysTask:start()
 end
