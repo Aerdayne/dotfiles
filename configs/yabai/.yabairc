@@ -51,6 +51,7 @@ yabai -m rule --add app="^Calculator$" manage=off
 yabai -m rule --add app="^Preview$" manage=off
 yabai -m rule --add app="^OpenVPN" manage=off
 yabai -m rule --add app="^Wow$" manage=off
+yabai -m rule --add app="^Battle\.net$" manage=off
 yabai -m rule --add app="^Noggit 3$" title!="^Noggit - " manage=off
 yabai -m rule --add app="^Notes" manage=off
 yabai -m rule --add app="^Finder" manage=off
