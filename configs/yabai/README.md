@@ -40,6 +40,13 @@ yabai --restart-service
 
 If yabai doesn't come back (`could not access accessibility features` in `/tmp/yabai_$USER.err.log`), macOS doesn't trust the new binary yet: turn on its new entry in System Settings > Privacy & Security > Accessibility, then run `yabai --start-service`.
 
+The same notification appears whenever the addition doesn't load, and an outdated entry is only one cause. The others:
+
+- The boot argument from the installation steps takes effect only once the Mac restarts after `nvram boot-args`. Until then `sysctl -n kern.bootargs` prints nothing.
+- The addition doesn't support the macOS version, and the Dock's log says so: `/usr/bin/log show --last 10m --predicate 'sender == "payload"'` shows `spaces functionality is only supported on …`. On macOS 27 that means the source build above hasn't run.
+
+Without the addition, switching to an app on another desktop also plays macOS's desktop-switch animation, because the addition is what sets its time to zero.
+
 ## Helper scripts
 
 yabai runs most of these on its signals (see `.yabairc`), and each script starts with a fuller explanation.
