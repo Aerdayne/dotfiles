@@ -33,12 +33,13 @@ revision=$(jq -n --arg query "$query" --arg id "$layout" '{query: $query, variab
 branch=firmware$(jq -r '.qmkVersion | tonumber | floor' <<<"$revision")
 echo "Oryx revision $(jq -r '"\(.hashId) from \(.createdAt): \(.title)"' <<<"$revision")"
 
+echo "Updating ZSA's QMK fork in $qmk (the first download takes a few minutes)"
 if [ ! -d "$qmk/.git" ]; then
     git clone --quiet --depth 1 --branch "$branch" https://github.com/zsa/qmk_firmware.git "$qmk"
 fi
 git -C "$qmk" fetch --quiet --depth 1 origin "$branch"
 git -C "$qmk" checkout --quiet -B "$branch" FETCH_HEAD
-git -C "$qmk" submodule update --quiet --init --recursive --depth 1
+git -C "$qmk" submodule update --quiet --init --recursive --depth 1 --force
 
 # Oryx's source, with the files in keymap/ added; config.h and rules.mk go at the end of Oryx's
 tmp=$(mktemp -d)
@@ -57,6 +58,7 @@ if [ "$reset" != 0 ]; then
     printf '#define LIGHTING_RESET %d\n' "$reset" >>"$keymap/config.h"
 fi
 
+echo "Building the compiler image (the first build takes about a minute)"
 docker build --quiet --tag moonlander-qmk "$here" >/dev/null
 docker run --rm --volume "$qmk:/qmk_firmware" moonlander-qmk qmk compile --keyboard "$keyboard" --keymap "$layout"
 
