@@ -29,6 +29,10 @@
       description: Start skhd
 
 - shell:
+    - command: ./configs/launcher/install.sh
+      description: Build and start the launcher on cmd+space (signed with the yabai certificate)
+
+- shell:
     - command: open -ga Hammerspoon
       description: Start Hammerspoon (app launchers, hyper + space shortcut overlay); it adds itself to the login items
 

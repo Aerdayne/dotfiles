@@ -1,0 +1,22 @@
+#!/bin/sh
+PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+
+command -v herdr >/dev/null || { echo "herdr isn't installed: brew install herdr" >&2; exit 1; }
+command -v jq >/dev/null || { echo "jq isn't installed: brew install jq" >&2; exit 1; }
+
+agents=$(herdr agent list) || { echo "herdr agent list failed" >&2; exit 1; }
+
+printf '%s' "$agents" | jq '{
+  items: [
+    .result.agents[]
+    | {
+        title: (if (.terminal_title_stripped // "") == "" then .cwd else .terminal_title_stripped end),
+        subtitle: "\(.agent), \(.agent_status)",
+        icon: "terminal",
+        tone: (if .agent_status == "blocked" then "warn" elif .agent_status == "working" then "wm" else "mac" end),
+        run: "herdr agent focus \(.pane_id | @sh) && ~/.config/herdr/open-window.sh",
+        label: "Jump to agent",
+        alt: { label: "Copy pane id", copy: .pane_id }
+      }
+  ]
+}'

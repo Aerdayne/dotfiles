@@ -1,0 +1,23 @@
+#!/bin/sh
+PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+
+command -v yabai >/dev/null || { echo "yabai isn't installed: brew install yabai" >&2; exit 1; }
+command -v jq >/dev/null || { echo "jq isn't installed: brew install jq" >&2; exit 1; }
+
+windows=$(yabai -m query --windows) || { echo "yabai query failed" >&2; exit 1; }
+
+printf '%s' "$windows" | jq '{
+  items: [
+    .[]
+    | select(."is-minimized" | not)
+    | {
+        title: (if .title == "" then .app else .title end),
+        subtitle: "\(.app), desktop \(.space)",
+        icon: "app:\(.app)",
+        tone: "wm",
+        run: "yabai -m window --focus \(.id)",
+        label: "Focus",
+        alt: { label: "Copy window id", copy: (.id | tostring) }
+      }
+  ]
+}'

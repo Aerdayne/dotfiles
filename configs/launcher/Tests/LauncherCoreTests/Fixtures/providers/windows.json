@@ -1,0 +1,7 @@
+{
+  "items": [
+    { "title": "herdr", "subtitle": "Alacritty, desktop 1", "icon": "app:Alacritty", "tone": "wm", "run": "yabai -m window --focus 101", "label": "Focus", "alt": { "label": "Copy window id", "copy": "101" } },
+    { "title": "Sample page", "subtitle": "Google Chrome, desktop 1", "icon": "app:Google Chrome", "tone": "wm", "run": "yabai -m window --focus 102", "label": "Focus", "alt": { "label": "Copy window id", "copy": "102" } },
+    { "title": "sample", "subtitle": "Visual Studio Code, desktop 2", "icon": "app:Visual Studio Code", "tone": "wm", "run": "yabai -m window --focus 103", "label": "Focus", "alt": { "label": "Copy window id", "copy": "103" } }
+  ]
+}

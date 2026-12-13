@@ -1,0 +1,6 @@
+{
+  "items": [
+    { "title": "Example Domain", "subtitle": "example.com", "icon": "app:Google Chrome", "tone": "app", "open": "https://example.com/", "label": "Open in Chrome", "alt": { "label": "Copy URL", "copy": "https://example.com/" } },
+    { "title": "Sample reference", "subtitle": "reference.example.net", "icon": "app:Google Chrome", "tone": "app", "open": "https://reference.example.net/guide", "label": "Open in Chrome", "alt": { "label": "Copy URL", "copy": "https://reference.example.net/guide" } }
+  ]
+}

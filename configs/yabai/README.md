@@ -6,7 +6,7 @@ skhd's bindings in `configs/skhd/.skhdrc` drive yabai. Most of them, such as cre
 
 yabai 7.1.25, the newest release, doesn't support macOS 27: its scripting addition refuses that version, so the space bindings do nothing. On macOS 27 the Brewfile skips the release, and `install.sh` builds yabai from upstream's source at a fixed commit plus `macos-27-scripting-addition.patch`. The patch is kept here so that nothing is fetched from the fork it starts from.
 
-The patch holds the scripting addition changes of [AhsanFazal/yabai](https://github.com/AhsanFazal/yabai) at `ad8d5ad`, plus changes of our own:
+The patch holds the scripting addition changes of [AhsanFazal/yabai](https://github.com/AhsanFazal/yabai) at `ad8d5ad`, plus these changes:
 
 - After a switch to a space without windows, the scripting addition makes Finder the front application. macOS 27 otherwise activates an application whose windows are on another space and follows them back there.
 - yabai notices Mission Control again. On macOS 27.2 WindowManager draws it instead of the Dock, and upstream waits for a space named `SpacesBarWindowController` that 27.2 never creates, so `mission_control_enter` and `mission_control_exit` never fired and yabai kept handling the mouse inside Mission Control. With the patch yabai looks for WindowManager's windows whenever one is added to a space (level 14 is the desktops bar of Mission Control, 19 is App Exposé, 18 is Show Desktop) and then checks every 0.1 s until they are gone, the way it handles the Dock's window on old macOS versions.

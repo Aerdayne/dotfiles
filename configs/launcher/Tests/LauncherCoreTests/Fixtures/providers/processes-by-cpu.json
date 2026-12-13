@@ -1,0 +1,7 @@
+{
+  "items": [
+    { "title": "Example Browser", "subtitle": "CPU 31.5%, 2.1 GB, 12 processes", "icon": "app:Example Browser", "run": "kill -TERM 401 402 403 404 405 406 407 408 409 410 411 412", "label": "Kill", "alt": { "label": "Kill -9", "run": "kill -KILL 401 402 403 404 405 406 407 408 409 410 411 412" } },
+    { "title": "exampled", "subtitle": "CPU 2.4%, 38 MB, pid 120, root", "icon": "gearshape", "run": "osascript -e 'do shell script \"kill -TERM 120\" with administrator privileges'", "label": "Kill as admin", "alt": { "label": "Kill -9 as admin", "run": "osascript -e 'do shell script \"kill -KILL 120\" with administrator privileges'" } },
+    { "title": "Example Helper", "subtitle": "CPU 0.1%, 12 MB, pid 980", "icon": "macwindow", "run": "kill -TERM 980", "label": "Kill", "alt": { "label": "Kill -9", "run": "kill -KILL 980" } }
+  ]
+}

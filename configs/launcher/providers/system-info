@@ -1,0 +1,33 @@
+#!/bin/sh
+PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+
+command -v fastfetch >/dev/null || { echo "fastfetch isn't installed: brew install fastfetch" >&2; exit 1; }
+command -v jq >/dev/null || { echo "jq isn't installed: brew install jq" >&2; exit 1; }
+
+info=$(fastfetch --format json -s CPUUsage:Memory:Disk:Battery:Uptime) || { echo "fastfetch failed" >&2; exit 1; }
+remaining=$(pmset -g batt | grep -o '[0-9]*:[0-9]* remaining')
+
+printf '%s' "$info" | jq --arg remaining "$remaining" '
+  def reading($type): map(select(.type == $type))[0].result // error("fastfetch printed no \($type)");
+  def gigabytes($unit): . / $unit * 10 | round / 10 | tostring + " GB";
+  def row($title; $subtitle; $icon): { title: $title, subtitle: $subtitle, icon: $icon, tone: "mac", copy: $title };
+  (reading("CPUUsage")) as $cores
+  | (reading("Memory")) as $memory
+  | (reading("Disk") | map(select(.mountpoint == "/"))[0] // error("fastfetch printed no disk mounted at /")) as $disk
+  | (reading("Battery")[0]) as $battery
+  | (reading("Uptime")) as $uptime
+  | ($uptime.uptime / 1000 | floor) as $seconds
+  | {
+      items: [
+        row("CPU \($cores | add / length | round)%"; "Average of \($cores | length) cores, busiest at \($cores | max | round)%"; "cpu"),
+        row("Memory \($memory.used | gigabytes(1073741824)) of \($memory.total | gigabytes(1073741824))"; "\($memory.used / $memory.total * 100 | round)% used"; "memorychip"),
+        row("Disk \($disk.bytes.free | gigabytes(1000000000)) free of \($disk.bytes.total | gigabytes(1000000000))"; "Startup disk, \(100 - ($disk.bytes.free / $disk.bytes.total * 100 | round))% used"; "internaldrive"),
+        (if $battery == null then empty else
+          row("Battery \($battery.capacity | round)%";
+              ([($battery.status // [])[], ($remaining | select(length > 0)), "\($battery.cycleCount) cycles"] | join(", "));
+              "battery.75percent")
+        end),
+        row("Up \(if $seconds >= 86400 then "\($seconds / 86400 | floor) d \($seconds % 86400 / 3600 | floor) h" else "\($seconds / 3600 | floor) h \($seconds % 3600 / 60 | floor) min" end)";
+            "Since \($uptime.bootTime | .[0:16] | sub("T"; " "))"; "clock.arrow.circlepath")
+      ]
+    }'

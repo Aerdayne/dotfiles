@@ -1,0 +1,7 @@
+{
+  "items": [
+    { "title": "~/projects/sample", "subtitle": "claude, blocked", "icon": "terminal", "tone": "warn", "run": "herdr agent focus 'w1:p1' && ~/.config/herdr/open-window.sh", "label": "Jump to agent", "alt": { "label": "Copy pane id", "copy": "w1:p1" } },
+    { "title": "Sample task", "subtitle": "codex, working", "icon": "terminal", "tone": "wm", "run": "herdr agent focus 'w1:p2' && ~/.config/herdr/open-window.sh", "label": "Jump to agent", "alt": { "label": "Copy pane id", "copy": "w1:p2" } },
+    { "title": "Sample notes", "subtitle": "claude, idle", "icon": "terminal", "tone": "mac", "run": "herdr agent focus 'w2:p1' && ~/.config/herdr/open-window.sh", "label": "Jump to agent", "alt": { "label": "Copy pane id", "copy": "w2:p1" } }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "items": [
+    { "title": "report.pdf", "subtitle": "~/Documents", "icon": "doc", "open": "/Users/example/Documents/report.pdf", "label": "Open", "alt": { "label": "Show in Finder", "run": "open -R '/Users/example/Documents/report.pdf'" } },
+    { "title": "reports", "subtitle": "~/Documents", "icon": "folder", "provider": "folder", "arguments": ["/Users/example/Documents/reports"], "label": "Browse", "alt": { "label": "Open in Finder", "open": "/Users/example/Documents/reports" } },
+    { "title": "report notes.txt", "subtitle": "~/Library/CloudStorage/OneDrive-Example/Notes", "icon": "doc", "open": "/Users/example/Library/CloudStorage/OneDrive-Example/Notes/report notes.txt", "label": "Open", "alt": { "label": "Show in Finder", "run": "open -R '/Users/example/Library/CloudStorage/OneDrive-Example/Notes/report notes.txt'" } }
+  ]
+}

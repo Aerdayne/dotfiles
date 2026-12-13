@@ -1,0 +1,62 @@
+#!/bin/sh
+PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+
+command -v jq >/dev/null || { echo "jq isn't installed: brew install jq" >&2; exit 1; }
+
+case $(basename "$0") in
+  processes-by-memory) order=memory ;;
+  *) order=cpu ;;
+esac
+
+processes=$(ps -A -o pid=,user=,%cpu=,rss=,comm=) || { echo "ps failed" >&2; exit 1; }
+
+printf '%s\n' "$processes" | awk '
+  {
+    command = $0
+    sub(/^ *[0-9]+ +[^ ]+ +[0-9.]+ +[0-9]+ /, "", command)
+    bundle = ""
+    position = index(command, ".app/")
+    if (position > 0) bundle = substr(command, 1, position + 3)
+    printf "%s\t%s\t%s\t%s\t%s\t%s\n", $1, $2, $3, $4, command, bundle
+  }' | jq -R -s --arg quote "'" --arg me "$(id -un)" --arg home "$HOME" --arg order "$order" '
+  def size: if . >= 1048576 then "\(. / 1048576 * 10 | round / 10) GB" else "\(. / 1024 | round) MB" end;
+  def indexed: test("^(/Applications/|/System/Applications/|/System/Library/CoreServices/Applications/|/System/Library/CoreServices/Finder\\.app$)") or startswith($home + "/Applications/");
+  [
+    split("\n")[]
+    | select(length > 0)
+    | split("\t")
+    | { pid: (.[0] | tonumber), user: .[1], cpu: (.[2] | tonumber), memory: (.[3] | tonumber), command: .[4], bundle: .[5] }
+    | select(.pid > 1)
+  ]
+  | group_by(if .bundle == "" then "pid \(.pid)" else .bundle end)
+  | map({
+      name: (if .[0].bundle == "" then (.[0].command | split("/") | last) else (.[0].bundle | split("/") | last | rtrimstr(".app")) end),
+      bundle: .[0].bundle,
+      pids: (map(.pid | tostring) | join(" ")),
+      count: length,
+      users: (map(.user) | unique),
+      cpu: (map(.cpu) | add),
+      memory: (map(.memory) | add)
+    })
+  | sort_by(if $order == "memory" then [-.memory, -.cpu] else [-.cpu, -.memory] end)
+  | {
+      items: map(
+        (.users != [$me]) as $admin
+        | {
+            title: .name,
+            subtitle: ([
+              "CPU \(.cpu * 10 | round / 10)%",
+              (.memory | size),
+              (if .count > 1 then "\(.count) processes" else "pid \(.pids)" end),
+              (.users | map(select(. != $me)) | join(", ") | select(length > 0))
+            ] | join(", ")),
+            icon: (if .bundle != "" and (.bundle | indexed) then "app:\(.name)" elif .bundle != "" then "macwindow" else "gearshape" end),
+            run: (if $admin then "osascript -e \($quote)do shell script \"kill -TERM \(.pids)\" with administrator privileges\($quote)" else "kill -TERM \(.pids)" end),
+            label: (if $admin then "Kill as admin" else "Kill" end),
+            alt: {
+              label: (if $admin then "Kill -9 as admin" else "Kill -9" end),
+              run: (if $admin then "osascript -e \($quote)do shell script \"kill -KILL \(.pids)\" with administrator privileges\($quote)" else "kill -KILL \(.pids)" end)
+            }
+          }
+      )
+    }'

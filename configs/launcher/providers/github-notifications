@@ -1,0 +1,30 @@
+#!/bin/sh
+PATH=$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+
+command -v gh >/dev/null || { echo "gh isn't installed" >&2; exit 1; }
+command -v jq >/dev/null || { echo "jq isn't installed: brew install jq" >&2; exit 1; }
+
+notifications=$(gh api notifications) || { echo "gh api notifications failed" >&2; exit 1; }
+
+printf '%s' "$notifications" | jq '{
+  items: [
+    .[]
+    | (.subject.url // "") as $api
+    | (
+        if ($api | test("^https://api\\.github\\.com/repos/[^/]+/[^/]+/(pulls|issues)/[0-9]+$"))
+        then $api | sub("^https://api\\.github\\.com/repos/"; "https://github.com/") | sub("/pulls/"; "/pull/")
+        else "https://github.com/notifications"
+        end
+      ) as $link
+    | {
+        title: .subject.title,
+        subtitle: "\(.repository.full_name), \(.reason | gsub("_"; " "))",
+        icon: "bell",
+        tone: "app",
+        open: $link,
+        label: "Open in Chrome",
+        alt: { label: "Copy link", copy: $link }
+      }
+  ],
+  cache: 60
+}'

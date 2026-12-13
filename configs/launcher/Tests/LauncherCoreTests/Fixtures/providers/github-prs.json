@@ -1,0 +1,7 @@
+{
+  "items": [
+    { "title": "Add sample feature", "subtitle": "example/tools #16", "icon": "arrow.triangle.pull", "tone": "app", "open": "https://github.com/example/tools/pull/16", "label": "Open in Chrome", "alt": { "label": "Copy link", "copy": "https://github.com/example/tools/pull/16" } },
+    { "title": "Update sample docs", "subtitle": "example/docs #7", "icon": "arrow.triangle.pull", "tone": "app", "open": "https://github.com/example/docs/pull/7", "label": "Open in Chrome", "alt": { "label": "Copy link", "copy": "https://github.com/example/docs/pull/7" } }
+  ],
+  "cache": 60
+}

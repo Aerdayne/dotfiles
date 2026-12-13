@@ -1,0 +1,24 @@
+#!/bin/sh
+PATH=$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+
+command -v gh >/dev/null || { echo "gh isn't installed" >&2; exit 1; }
+command -v jq >/dev/null || { echo "jq isn't installed: brew install jq" >&2; exit 1; }
+
+pulls=$(gh search prs --review-requested=@me --state=open --limit 50 --json title,url,number,repository) \
+  || { echo "gh search prs failed" >&2; exit 1; }
+
+printf '%s' "$pulls" | jq '{
+  items: [
+    .[]
+    | {
+        title: .title,
+        subtitle: "\(.repository.nameWithOwner) #\(.number)",
+        icon: "arrow.triangle.pull",
+        tone: "app",
+        open: .url,
+        label: "Open in Chrome",
+        alt: { label: "Copy link", copy: .url }
+      }
+  ],
+  cache: 60
+}'

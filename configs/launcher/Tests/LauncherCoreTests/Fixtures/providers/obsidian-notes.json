@@ -1,0 +1,5 @@
+{
+  "items": [
+    { "title": "Example note", "subtitle": "Notes / Projects", "icon": "app:Obsidian", "tone": "app", "open": "obsidian://open?path=%2FUsers%2Fexample%2FNotes%2FProjects%2FExample%20note.md", "label": "Open in Obsidian", "alt": { "label": "Show in Finder", "run": "open -R '/Users/example/Notes/Projects/Example note.md'" } }
+  ]
+}

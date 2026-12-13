@@ -1,0 +1,79 @@
+#!/bin/sh
+PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+
+command -v jq >/dev/null || { echo "jq isn't installed: brew install jq" >&2; exit 1; }
+command -v fd >/dev/null || { echo "fd isn't installed: brew install fd" >&2; exit 1; }
+
+[ $# -eq 1 ] || { echo "files takes the words to search for as one argument" >&2; exit 1; }
+words=$1
+set -f
+set -- $words
+set +f
+[ $# -gt 0 ] || { echo "files needs at least one word to search for" >&2; exit 1; }
+options=
+for word in "$@"; do
+  case $word in
+    */*) options=--full-path ;;
+  esac
+done
+if [ -n "$options" ]; then
+  remaining=$#
+  while [ "$remaining" -gt 0 ]; do
+    case $1 in
+      "~" | "~/"*) set -- "$@" "$HOME${1#"~"}" ;;
+      *) set -- "$@" "$1" ;;
+    esac
+    shift
+    remaining=$((remaining - 1))
+  done
+fi
+
+pattern=$1
+shift
+remaining=$#
+while [ "$remaining" -gt 0 ]; do
+  set -- "$@" --and "$1"
+  shift
+  remaining=$((remaining - 1))
+done
+
+set -- "$@" "$HOME"
+for folder in "$HOME"/Library/CloudStorage/*/; do
+  [ -d "$folder" ] && set -- "$@" "${folder%/}"
+done
+
+matches=$(mktemp) || exit 1
+trap 'rm -f "$matches"' EXIT
+
+fd --fixed-strings --ignore-case --exclude /Library --max-results 1000 --absolute-path --print0 $options "$pattern" "$@" > "$matches" \
+  || { echo "fd failed" >&2; exit 1; }
+
+jq -R -s --arg home "$HOME" '
+  def tilde: if . == $home then "~" elif startswith($home + "/") then "~" + ltrimstr($home) else . end;
+  [
+    split("\u0000")[]
+    | select(length > 0)
+    | { folder: endswith("/"), path: rtrimstr("/") }
+  ]
+  | sort_by([(.path | split("/") | length), .path])
+  | .[:50]
+  | {
+      items: map(
+        .path as $path
+        | ($path | split("/") | last) as $name
+        | ($path | sub("/[^/]*$"; "") | tilde) as $parent
+        | if .folder then
+            {
+              title: $name, subtitle: $parent, icon: "folder",
+              provider: "folder", arguments: [$path], label: "Browse",
+              alt: { label: "Open in Finder", open: $path }
+            }
+          else
+            {
+              title: $name, subtitle: $parent, icon: "doc",
+              open: $path, label: "Open",
+              alt: { label: "Show in Finder", run: "open -R \($path | @sh)" }
+            }
+          end
+      )
+    }' "$matches"

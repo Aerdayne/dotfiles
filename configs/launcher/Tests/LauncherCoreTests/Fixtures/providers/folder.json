@@ -1,0 +1,7 @@
+{
+  "items": [
+    { "title": "archive", "icon": "folder", "provider": "folder", "arguments": ["/Users/example/Documents/archive"], "label": "Browse", "alt": { "label": "Open in Finder", "open": "/Users/example/Documents/archive" } },
+    { "title": "Budget.xlsx", "icon": "doc", "open": "/Users/example/Documents/Budget.xlsx", "label": "Open", "alt": { "label": "Show in Finder", "run": "open -R '/Users/example/Documents/Budget.xlsx'" } },
+    { "title": "notes.txt", "icon": "doc", "open": "/Users/example/Documents/notes.txt", "label": "Open", "alt": { "label": "Show in Finder", "run": "open -R '/Users/example/Documents/notes.txt'" } }
+  ]
+}

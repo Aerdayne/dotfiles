@@ -1,0 +1,28 @@
+#!/bin/sh
+PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+
+command -v jq >/dev/null || { echo "jq isn't installed: brew install jq" >&2; exit 1; }
+
+bookmarks="$HOME/Library/Application Support/Google/Chrome/Default/Bookmarks"
+if [ ! -f "$bookmarks" ]; then
+  echo '{"items": []}'
+  exit 0
+fi
+
+jq '{
+  items: [
+    .roots[]?
+    | objects
+    | recurse(.children[]?)
+    | select(.type == "url")
+    | {
+        title: (if .name == "" then .url else .name end),
+        subtitle: (.url | sub("^[A-Za-z][A-Za-z0-9+.-]*://"; "") | sub("[/?#].*$"; "")),
+        icon: "app:Google Chrome",
+        tone: "app",
+        open: .url,
+        label: "Open in Chrome",
+        alt: { label: "Copy URL", copy: .url }
+      }
+  ]
+}' "$bookmarks"

@@ -1,0 +1,7 @@
+{
+  "items": [
+    { "title": "Fix date parsing in reports", "subtitle": "example/web, review requested", "icon": "bell", "tone": "app", "open": "https://github.com/example/web/pull/118", "label": "Open in Chrome", "alt": { "label": "Copy link", "copy": "https://github.com/example/web/pull/118" } },
+    { "title": "Build failed on main", "subtitle": "example/api, ci activity", "icon": "bell", "tone": "app", "open": "https://github.com/notifications", "label": "Open in Chrome", "alt": { "label": "Copy link", "copy": "https://github.com/notifications" } }
+  ],
+  "cache": 60
+}

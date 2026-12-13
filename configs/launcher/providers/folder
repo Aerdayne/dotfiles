@@ -1,0 +1,41 @@
+#!/bin/sh
+PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+
+command -v jq >/dev/null || { echo "jq isn't installed: brew install jq" >&2; exit 1; }
+
+[ $# -eq 1 ] || { echo "folder takes the path of a folder as its argument" >&2; exit 1; }
+path=$1
+[ -d "$path" ] || { echo "$path isn't a folder" >&2; exit 1; }
+
+entries=$(mktemp) || exit 1
+trap 'rm -f "$entries"' EXIT
+
+find -L "$path" -mindepth 1 -maxdepth 1 ! -name '.*' \
+  \( -type d -exec printf 'd%s\0' {} + -o -exec printf 'f%s\0' {} + \) > "$entries" \
+  || { echo "couldn't list $path" >&2; exit 1; }
+
+jq -R -s --arg folder "$path" '
+  [
+    split("\u0000")[]
+    | select(length > 0)
+    | { folder: (.[0:1] == "d"), name: (.[1:] | split("/") | last) }
+  ]
+  | sort_by([(.folder | not), (.name | ascii_downcase)])
+  | {
+      items: map(
+        (($folder | rtrimstr("/")) + "/" + .name) as $path
+        | if .folder then
+            {
+              title: .name, icon: "folder",
+              provider: "folder", arguments: [$path], label: "Browse",
+              alt: { label: "Open in Finder", open: $path }
+            }
+          else
+            {
+              title: .name, icon: "doc",
+              open: $path, label: "Open",
+              alt: { label: "Show in Finder", run: "open -R \($path | @sh)" }
+            }
+          end
+      )
+    }' "$entries"

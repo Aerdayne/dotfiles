@@ -1,5 +1,6 @@
 require("hs.ipc") -- lets the `hs` command line tool talk to Hammerspoon
 hs.autoLaunch(true)
+hs.menuIcon(false)
 
 local shortcuts = require("shortcuts")
 local hyper = { "cmd", "shift", "alt", "ctrl" }

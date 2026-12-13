@@ -147,6 +147,9 @@ defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 79 "$dis
 # Switch input source with ctrl+cmd+tilde (60), disable the alternate shortcut (61)
 defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 60 "<dict><key>enabled</key><true/><key>value</key><dict><key>parameters</key><array><integer>96</integer><integer>50</integer><integer>1310720</integer></array><key>type</key><string>standard</string></dict></dict>" 61 "$disabled"
 
+# cmd+space (64) opens configs/launcher instead of Spotlight
+defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 64 "$disabled"
+
 # Keyboard
 defaults write -g InitialKeyRepeat -int 25 # Delay until key repeat (375ms)
 defaults write -g KeyRepeat -int 2 # Key repeat rate (~30ms between repeats)
@@ -168,6 +171,7 @@ killall Finder
 killall Dock
 killall NotificationCenter
 killall cfprefsd 2>/dev/null || true
+/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
 
 echo ""
 echo "Note: the following settings may need to be set manually:"

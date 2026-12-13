@@ -1,0 +1,40 @@
+#!/bin/sh
+PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+
+command -v jq >/dev/null || { echo "jq isn't installed: brew install jq" >&2; exit 1; }
+
+database="$HOME/Library/Application Support/Code/User/globalStorage/state.vscdb"
+if [ ! -f "$database" ]; then
+  echo '{"items": []}'
+  exit 0
+fi
+
+folder=$(mktemp -d) || exit 1
+trap 'rm -rf "$folder"' EXIT
+cp "$database" "$folder/state.vscdb" || { echo "couldn't copy VS Code's state.vscdb" >&2; exit 1; }
+[ -f "$database-wal" ] && cp "$database-wal" "$folder/state.vscdb-wal"
+
+value=$(sqlite3 -readonly "$folder/state.vscdb" \
+  "SELECT value FROM ItemTable WHERE key = 'history.recentlyOpenedPathsList'") \
+  || { echo "couldn't read VS Code's state.vscdb copy" >&2; exit 1; }
+[ -n "$value" ] || value='{"entries": []}'
+
+printf '%s' "$value" | perl -pe 's/%(?!22|5[Cc]|[01][0-9A-Fa-f])([0-9A-Fa-f]{2})/chr hex $1/ge' | jq --arg home "$HOME" '
+  {
+    items: [
+      .entries[]?
+      | (.folderUri // .workspace.configPath // empty) as $uri
+      | select($uri | startswith("file://"))
+      | ($uri | ltrimstr("file://")) as $path
+      | ($path | split("/") | last | sub("\\.code-workspace$"; "")) as $name
+      | {
+          title: $name,
+          subtitle: ($path | if startswith($home) then "~" + ltrimstr($home) else . end),
+          icon: "app:Visual Studio Code",
+          tone: "app",
+          run: "code \($path | @sh)",
+          label: "Open in VS Code",
+          alt: { label: "Show in Finder", run: "open -R \($path | @sh)" }
+        }
+    ]
+  }'

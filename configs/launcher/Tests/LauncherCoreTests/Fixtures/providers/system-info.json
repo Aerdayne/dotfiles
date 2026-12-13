@@ -1,0 +1,9 @@
+{
+  "items": [
+    { "title": "CPU 12%", "subtitle": "Average of 10 cores, busiest at 40%", "icon": "cpu", "tone": "mac", "copy": "CPU 12%" },
+    { "title": "Memory 9.5 GB of 16 GB", "subtitle": "59% used", "icon": "memorychip", "tone": "mac", "copy": "Memory 9.5 GB of 16 GB" },
+    { "title": "Disk 300.2 GB free of 494.4 GB", "subtitle": "Startup disk, 39% used", "icon": "internaldrive", "tone": "mac", "copy": "Disk 300.2 GB free of 494.4 GB" },
+    { "title": "Battery 76%", "subtitle": "Discharging, 4:10 remaining, 120 cycles", "icon": "battery.75percent", "tone": "mac", "copy": "Battery 76%" },
+    { "title": "Up 2 d 3 h", "subtitle": "Since 2026-01-05 09:12", "icon": "clock.arrow.circlepath", "tone": "mac", "copy": "Up 2 d 3 h" }
+  ]
+}

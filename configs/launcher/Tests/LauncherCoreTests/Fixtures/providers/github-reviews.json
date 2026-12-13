@@ -1,0 +1,7 @@
+{
+  "items": [
+    { "title": "Add rate limits to the export endpoint", "subtitle": "example/api #42", "icon": "arrow.triangle.pull", "tone": "app", "open": "https://github.com/example/api/pull/42", "label": "Open in Chrome", "alt": { "label": "Copy link", "copy": "https://github.com/example/api/pull/42" } },
+    { "title": "Fix date parsing in reports", "subtitle": "example/web #118", "icon": "arrow.triangle.pull", "tone": "app", "open": "https://github.com/example/web/pull/118", "label": "Open in Chrome", "alt": { "label": "Copy link", "copy": "https://github.com/example/web/pull/118" } }
+  ],
+  "cache": 60
+}

@@ -1,0 +1,43 @@
+#!/usr/bin/osascript -l JavaScript
+
+function run() {
+  const chrome = Application("Google Chrome")
+  if (!chrome.running()) {
+    return JSON.stringify({ items: [] })
+  }
+  const items = []
+  const windows = chrome.windows()
+  windows.forEach((window, windowIndex) => {
+    const titles = window.tabs.title()
+    const urls = window.tabs.url()
+    titles.forEach((title, tabIndex) => {
+      const number = tabIndex + 1
+      const script = [
+        'tell application "Google Chrome"',
+        `set active tab index of window id ${window.id()} to ${number}`,
+        `set index of window id ${window.id()} to 1`,
+        "activate",
+        "end tell",
+      ].join("\n")
+      items.push({
+        title: title === "" ? urls[tabIndex] : title,
+        subtitle: hostOf(urls[tabIndex]),
+        icon: "app:Google Chrome",
+        tone: "app",
+        run: "osascript -e " + shellQuote(script),
+        label: "Switch to tab",
+        alt: { label: "Copy URL", copy: urls[tabIndex] },
+      })
+    })
+  })
+  return JSON.stringify({ items: items })
+}
+
+function shellQuote(text) {
+  return "'" + text.replace(/'/g, "'\\''") + "'"
+}
+
+function hostOf(url) {
+  const match = /^[A-Za-z][A-Za-z0-9+.-]*:\/\/([^\/?#]*)/.exec(url)
+  return match ? match[1] : url
+}

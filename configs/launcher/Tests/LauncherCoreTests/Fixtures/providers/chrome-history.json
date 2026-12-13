@@ -1,0 +1,8 @@
+{
+  "items": [
+    { "title": "Example Domain", "subtitle": "example.com", "icon": "app:Google Chrome", "tone": "app", "open": "https://example.com/", "label": "Open in Chrome", "alt": { "label": "Copy URL", "copy": "https://example.com/" } },
+    { "title": "Sample docs", "subtitle": "docs.example.com", "icon": "app:Google Chrome", "tone": "app", "open": "https://docs.example.com/start", "label": "Open in Chrome", "alt": { "label": "Copy URL", "copy": "https://docs.example.com/start" } },
+    { "title": "https://example.org/page", "subtitle": "example.org", "icon": "app:Google Chrome", "tone": "app", "open": "https://example.org/page", "label": "Open in Chrome", "alt": { "label": "Copy URL", "copy": "https://example.org/page" } }
+  ],
+  "cache": 60
+}

@@ -1,0 +1,36 @@
+#!/bin/sh
+PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+
+command -v jq >/dev/null || { echo "jq isn't installed: brew install jq" >&2; exit 1; }
+
+history="$HOME/Library/Application Support/Google/Chrome/Default/History"
+if [ ! -f "$history" ]; then
+  echo '{"items": []}'
+  exit 0
+fi
+
+folder=$(mktemp -d) || exit 1
+trap 'rm -rf "$folder"' EXIT
+cp "$history" "$folder/History" || { echo "couldn't copy Chrome's History file" >&2; exit 1; }
+[ -f "$history-wal" ] && cp "$history-wal" "$folder/History-wal"
+
+rows=$(sqlite3 -readonly -json "$folder/History" \
+  "SELECT title, url FROM urls WHERE hidden = 0 ORDER BY last_visit_time DESC LIMIT 500") \
+  || { echo "couldn't read Chrome's History copy" >&2; exit 1; }
+[ -n "$rows" ] || rows='[]'
+
+printf '%s' "$rows" | jq '{
+  items: [
+    .[]
+    | {
+        title: (if .title == "" then .url else .title end),
+        subtitle: (.url | sub("^[A-Za-z][A-Za-z0-9+.-]*://"; "") | sub("[/?#].*$"; "")),
+        icon: "app:Google Chrome",
+        tone: "app",
+        open: .url,
+        label: "Open in Chrome",
+        alt: { label: "Copy URL", copy: .url }
+      }
+  ],
+  cache: 60
+}'

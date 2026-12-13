@@ -1,0 +1,6 @@
+{
+  "items": [
+    { "title": "sample", "subtitle": "~/projects/sample", "icon": "app:Visual Studio Code", "tone": "app", "run": "code '/Users/example/projects/sample'", "label": "Open in VS Code", "alt": { "label": "Show in Finder", "run": "open -R '/Users/example/projects/sample'" } },
+    { "title": "sample-workspace", "subtitle": "~/projects/sample-workspace.code-workspace", "icon": "app:Visual Studio Code", "tone": "app", "run": "code '/Users/example/projects/sample-workspace.code-workspace'", "label": "Open in VS Code", "alt": { "label": "Show in Finder", "run": "open -R '/Users/example/projects/sample-workspace.code-workspace'" } }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "items": [
+    { "title": "Example Domain", "subtitle": "example.com", "icon": "app:Google Chrome", "tone": "app", "run": "osascript -e 'tell application \"Google Chrome\"\nset active tab index of window id 1001 to 1\nset index of window id 1001 to 1\nactivate\nend tell'", "label": "Switch to tab", "alt": { "label": "Copy URL", "copy": "https://example.com/" } },
+    { "title": "Sample docs", "subtitle": "docs.example.com", "icon": "app:Google Chrome", "tone": "app", "run": "osascript -e 'tell application \"Google Chrome\"\nset active tab index of window id 1001 to 2\nset index of window id 1001 to 1\nactivate\nend tell'", "label": "Switch to tab", "alt": { "label": "Copy URL", "copy": "https://docs.example.com/start" } }
+  ]
+}
