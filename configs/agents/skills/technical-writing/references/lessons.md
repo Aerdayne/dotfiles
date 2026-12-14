@@ -39,6 +39,9 @@ quotations. A decision about one document belongs in that project's notes, not h
   alternating synonyms.
 - Describe an entity by what it creates and controls, and show its continuity through a lifecycle
   before splitting it into storage records.
+- Define every field-specific term and abbreviation where a chapter first uses it, even when a
+  primer or glossary elsewhere covers it. A reader who had said they were new to the field was
+  stopped by undefined abbreviations in a walkthrough that pointed to a primer.
 
 ## Prose
 
@@ -60,6 +63,10 @@ quotations. A decision about one document belongs in that project's notes, not h
 - Make succession visible when it is the point; revisions sharing references look parallel.
 - Label what an operation does. A bare "copied" arrow implied that the whole source became a copy;
   "used to create", with the copied values named in the prose, was clearer.
+- A walkthrough of a process that crosses several components needs a detailed diagram for each
+  stage. Prose with two overview diagrams was hard to follow on a first read.
+- In a diagram of components, show where each one runs (which provider or device) and the language
+  it is written in. Boxes that differed only by name were not enough.
 - Colour encodes one dimension, never the only cue, and must stay readable in both themes.
 - A renderer that shows labels correctly in one viewer can clip them in another. Verify in the
   viewer readers use, and say which viewer the evidence comes from.
