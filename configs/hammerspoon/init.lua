@@ -53,3 +53,8 @@ shortcuts.add("Open or hide app", hyper, "h", "herdr window")
 -- Hyper + Space shows the keyboard shortcuts of the focused app (see shortcuts.lua). Space is under
 -- the left thumb, so it pairs easily with a Hyper key on the right hand.
 shortcuts.start(hyper, "space")
+
+-- Setup for this Mac only, kept out of the repository in ~/.hammerspoon/local.lua
+if hs.fs.attributes(hs.configdir .. "/local.lua") then
+  require("local")
+end
