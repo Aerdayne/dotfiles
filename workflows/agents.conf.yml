@@ -8,6 +8,10 @@
       command: '[ -x "$HOME/.local/bin/claude" ] || curl -fsSL https://claude.ai/install.sh | bash'
     - description: Install Codex
       command: '[ -x "$HOME/.local/bin/codex" ] || curl -fsSL https://chatgpt.com/codex/install.sh | sh'
+    - description: Install Amp
+      command: >-
+        [ -x "$HOME/.local/bin/amp" ] || { mkdir -p "$HOME/.local/bin"
+        && curl -fsSL https://ampcode.com/install.sh | PATH="$HOME/.local/bin:$PATH" bash; }
     - description: Link the coding-agent setup
       command: configs/agents/install.sh
     - description: Install herdr's scripts for Claude Code and Codex

@@ -54,6 +54,8 @@ shortcuts.add("Open or hide app", hyper, "h", "herdr window")
 -- the left thumb, so it pairs easily with a Hyper key on the right hand.
 shortcuts.start(hyper, "space")
 
+require("usage").start()
+
 -- Setup for this Mac only, kept out of the repository in ~/.hammerspoon/local.lua
 if hs.fs.attributes(hs.configdir .. "/local.lua") then
   require("local")

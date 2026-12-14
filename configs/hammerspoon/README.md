@@ -17,3 +17,19 @@ The shortcuts are read from wherever they're defined, so the overlay doesn't nee
 - System shortcuts changed in System Settings > Keyboard > Keyboard Shortcuts are read from its preferences.
 
 Shortcuts that aren't in any menu, such as a web app's own or VS Code commands that are only in the command palette, can't be found this way.
+
+## Agent usage in the menu bar
+
+`usage.lua` puts one item in the menu bar with every account of Claude Code (`~/.claude` and every `~/.claude-*`), Codex (`~/.codex` and every `~/.codex-*`) and Amp: each tool's logo with a bar underneath that shows whichever of its limits is closest to full, model limits such as Claude's Fable week included. A tool turns amber when a limit reaches 75% and red at 90%. A clock means its numbers are old and a slash means its sign-in has to be renewed; the menu says why and since when. A € (or the account's currency) next to the Claude logo means the extra usage amount went up in the last 15 minutes, so a limit is used up and Claude is now paid from extra usage; the menu says since when and how much.
+
+A tool that isn't signed in on this Mac stays out of the menu bar: the menu names it in its last line, and it is asked again every 30 minutes (or on Refresh now) until it is signed in. With nothing signed in, the item isn't shown at all.
+
+Clicking shows every limit with its reset time, extra usage and credits; a row opens the tool's usage page. The tick on a bar marks how much of that window has passed: a bar past its tick runs out before the reset if use goes on at the same rate. Refresh now asks all three again.
+
+Where the numbers come from:
+
+- Claude: the status line (`configs/agents/claude/statusline.sh`) saves the limits Claude Code hands it on every update, so they change live during a session. Between sessions Hammerspoon runs `statusline.sh --refresh-usage` every 3 minutes, which asks Anthropic with Claude Code's own sign-in. That sign-in lasts a few hours and only Claude Code renews it, so after a break the item shows a slash until Claude Code runs again.
+- Codex: `codex app-server` answers `account/rateLimits/read` every 2 minutes. Codex renews its own sign-in.
+- Amp: `amp usage` every 5 minutes. It prints text, not JSON, so a change in its wording shows "Can't read amp usage output." instead of numbers.
+
+Errors go to the Hammerspoon console, prefixed with `usage:`. The logos in `usage-icons/` are the tools' own marks, copied from [OpenUsage](https://github.com/robinebers/openusage). The logos are trademarks of Anthropic, OpenAI and Amp, used only to label each tool; the MIT licence doesn't cover them.

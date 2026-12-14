@@ -28,7 +28,7 @@ The configs are symlinked into place from `configs/`, one folder per tool, so ed
 - [Git](configs/git/README.md): which GitHub account a repository uses, for git and gh
 - [Agents](configs/agents/README.md): instructions, skills and settings for Claude Code and Codex
 - [yabai](configs/yabai/README.md): window management, its helper scripts, and what to do after it updates
-- [Hammerspoon](configs/hammerspoon/README.md): app launchers and the keyboard shortcut overlay
+- [Hammerspoon](configs/hammerspoon/README.md): app launchers, the keyboard shortcut overlay and the agents' usage in the menu bar
 - [herdr](configs/herdr/README.md): the window for coding agents and its keys
 - [Moonlander](configs/moonlander/README.md): building and flashing the keyboard's firmware
 

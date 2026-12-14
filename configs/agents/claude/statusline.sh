@@ -8,6 +8,7 @@ if [ -n "${CLAUDE_CONFIG_DIR:-}" ]; then
 fi
 cache_dir=${XDG_CACHE_HOME:-$HOME/.cache}/claude-statusline$suffix
 usage_file=$cache_dir/usage.json
+refresh_seconds=180
 
 age() {
   if [ -e "$1" ]; then
@@ -19,9 +20,15 @@ age() {
 
 refresh_usage() {
   mkdir -p "$cache_dir" && chmod 700 "$cache_dir" || return
+  if [ -d "$cache_dir/lock" ] && [ "$(age "$cache_dir/lock")" -ge 60 ]; then
+    rmdir "$cache_dir/lock" 2>/dev/null
+  fi
   mkdir "$cache_dir/lock" 2>/dev/null || return
   trap 'rmdir "$cache_dir/lock" 2>/dev/null' EXIT
-  [ "$(age "$cache_dir/attempt")" -ge 300 ] || return
+  [ "$(age "$cache_dir/attempt")" -ge "$refresh_seconds" ] || return
+  [ "$(age "$cache_dir/failed")" -ge 1800 ] || return
+  now=$(date +%s)
+  [ "$now" -ge "$(cat "$cache_dir/wait-until" 2>/dev/null || echo 0)" ] || return
   touch "$cache_dir/attempt"
   if command -v security >/dev/null 2>&1; then
     credentials=$(security find-generic-password -s "Claude Code-credentials$suffix" -w 2>/dev/null)
@@ -29,17 +36,43 @@ refresh_usage() {
     credentials=$(cat "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/.credentials.json" 2>/dev/null)
   fi
   token=$(printf '%s' "$credentials" | jq -r '.claudeAiOauth.accessToken // empty' 2>/dev/null)
-  if [ -n "$token" ] \
-    && printf 'Authorization: Bearer %s\n' "$token" \
-      | curl -sf -m 5 -H @- -H 'anthropic-beta: oauth-2025-04-20' \
-        https://api.anthropic.com/api/oauth/usage >"$cache_dir/usage.tmp" 2>/dev/null \
-    && jq -e 'type == "object"' "$cache_dir/usage.tmp" >/dev/null 2>&1; then
-    mv "$cache_dir/usage.tmp" "$usage_file"
-    rm -f "$cache_dir/failed"
+  expires_at=$(printf '%s' "$credentials" | jq -r '(.claudeAiOauth.expiresAt // 0) / 1000 | floor' 2>/dev/null)
+  http=""
+  if [ -z "$token" ]; then
+    result=signed-out
+  elif [ "${expires_at:-0}" -le $(( now + 60 )) ]; then
+    result=expired
   else
-    rm -f "$cache_dir/usage.tmp"
-    touch "$cache_dir/failed"
+    http=$(printf 'Authorization: Bearer %s\n' "$token" \
+      | curl -s -m 5 -o "$cache_dir/usage.tmp" -D "$cache_dir/headers.tmp" -w '%{http_code}' \
+        -H @- -H 'anthropic-beta: oauth-2025-04-20' https://api.anthropic.com/api/oauth/usage 2>/dev/null)
+    case $http in
+      200)
+        if jq -e 'type == "object"' "$cache_dir/usage.tmp" >/dev/null 2>&1; then
+          mv "$cache_dir/usage.tmp" "$usage_file"
+          result=ok
+        else
+          result=error
+        fi
+        ;;
+      401|403) result=rejected ;;
+      429)
+        result=rate-limited
+        retry=$(sed -n 's/^[Rr]etry-[Aa]fter: *\([0-9][0-9]*\).*/\1/p' "$cache_dir/headers.tmp")
+        [ "${retry:-1800}" -le 3600 ] || retry=3600
+        echo $(( now + ${retry:-1800} )) >"$cache_dir/wait-until"
+        ;;
+      000|"") result=offline ;;
+      *) result=error ;;
+    esac
   fi
+  rm -f "$cache_dir/usage.tmp" "$cache_dir/headers.tmp"
+  printf '{"result":"%s","http":"%s","expires_at":%s,"checked_at":%s}\n' \
+    "$result" "$http" "${expires_at:-0}" "$now" >"$cache_dir/state.json"
+  case $result in
+    ok|signed-out|expired) rm -f "$cache_dir/failed" ;;
+    *) touch "$cache_dir/failed" ;;
+  esac
 }
 
 if [ "${1:-}" = "--refresh-usage" ]; then
@@ -98,12 +131,13 @@ if [ -n "$dir" ]; then
   branch=$(git -C "$dir" symbolic-ref --short -q HEAD 2>/dev/null || git -C "$dir" rev-parse --short HEAD 2>/dev/null)
 fi
 
-if printf '%s' "$input" | jq -e '.rate_limits' >/dev/null 2>&1 \
-  && [ "$(age "$cache_dir/attempt")" -ge 300 ] && [ "$(age "$cache_dir/failed")" -ge 1800 ]; then
-  if [ -d "$cache_dir/lock" ] && [ "$(age "$cache_dir/lock")" -ge 60 ]; then
-    rmdir "$cache_dir/lock" 2>/dev/null
+rate_limits=$(printf '%s' "$input" | jq -c '.rate_limits // empty' 2>/dev/null)
+if [ -n "$rate_limits" ]; then
+  mkdir -p "$cache_dir" && chmod 700 "$cache_dir" \
+    && printf '%s\n' "$rate_limits" >"$cache_dir/live.tmp.$$" && mv "$cache_dir/live.tmp.$$" "$cache_dir/live.json"
+  if [ "$(age "$cache_dir/attempt")" -ge "$refresh_seconds" ] && [ "$(age "$cache_dir/failed")" -ge 1800 ]; then
+    nohup "$0" --refresh-usage >/dev/null 2>&1 &
   fi
-  nohup "$0" --refresh-usage >/dev/null 2>&1 &
 fi
 
 usage=null
