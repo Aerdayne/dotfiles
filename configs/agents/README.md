@@ -1,6 +1,6 @@
 # Agents
 
-Instructions, skills and settings for Claude Code and Codex that apply to every project.
+Instructions, skills and settings for Claude Code, Codex and Amp that apply to every project.
 
 - `AGENTS.md` is linked to `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`. Every session reads all of it, so it
   stays short.
@@ -30,6 +30,21 @@ project wins when it disagrees with this folder. Nothing employer-specific goes 
 it as part of the full Mac setup. It links the setup into `~/.claude`, `~/.codex` and every `~/.claude-*` and
 `~/.codex-*` folder, renames files that aren't links yet to `*.before-dotfiles`, and removes broken links left by a
 renamed or deleted skill. It needs Python 3 for the Codex settings and jq for the status line.
+
+## Amp
+
+Amp threads in the cloud can't read this folder, so Amp holds copies. This folder is the source; change things here
+and copy them over, never the other way.
+
+- `AGENTS.md` is Amp's Global AGENTS.md, which takes at most 8,000 characters, so this file stays under that.
+- `amp/puck-instructions.md` is the Puck instructions setting. Puck and Spaces don't get Global AGENTS.md.
+- `amp/prompts/review.md` replaces the text of Amp's built-in `review` prompt, which the Review button sends.
+- `skills/` is copied into the private Amp user skills repository. Skills tied to one employer live only in that
+  repository and never here.
+
+`amp/sync.sh` copies the skills, commits and pushes them, and prints where each setting goes; Amp has no CLI for
+settings, so paste them or ask an Amp thread to apply `amp/`. `amp/sync.sh --dry-run` only shows what differs. A
+skill removed here stays in the Amp repository until it is deleted there.
 
 ## Accounts
 
