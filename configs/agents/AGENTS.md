@@ -26,7 +26,7 @@
 - No creating, editing or posting in shared systems (trackers, PR comments, chat, email, shared docs) without approval for that exact action in the current turn; show the exact text and destination first. A request to track something means local notes.
 - Never mention, assign or request human reviewers; automated review bots are fine.
 - After an unapproved write, don't undo it; report it and wait.
-- Never attribute work to an AI (co-author trailers, "generated with" lines, signatures); an `Amp-Thread-ID` trailer is allowed.
+- Never attribute work to an AI or a tool: no co-author or thread trailers, no "generated with" lines, no signatures.
 - A commit message is a short subject plus at most a few terse bullets.
 - After pushing a PR head you wrote, get an independent review (project review skill, else `reviewing-changes`) and act on it before calling it ready.
 - Work only in the designated directory or worktree. Stage files by explicit path. Leave unrelated and untracked files alone.
