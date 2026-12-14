@@ -10,7 +10,8 @@ in the background; `herdr server stop` ends them.
 
 The keys follow tmux's here, with ⌃Z as the prefix:
 
-- ⌥U ⌥H ⌥J ⌥K move between panes, and on to the next window at the edge, as in tmux
+- ⌥U ⌥H ⌥J ⌥K move between panes, and on to the next window at the edge, as in tmux. At the top or bottom
+  edge ⌥U and ⌥J first go to the previous or next workspace in the sidebar, to the pane last used there
 - ⌃Z V splits to the right, ⌃Z H splits downwards, ⌃Z X closes the pane
 - ⌃Z R enters resize mode: H and L change the width, J and K the height (herdr fixes these keys), Esc ends
   it; ⌃Z ⇧U ⇧H ⇧J ⇧K resize one step, as in tmux
