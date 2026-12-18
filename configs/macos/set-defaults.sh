@@ -153,6 +153,7 @@ defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 64 "$dis
 # Keyboard
 defaults write -g InitialKeyRepeat -int 25 # Delay until key repeat (375ms)
 defaults write -g KeyRepeat -int 2 # Key repeat rate (~30ms between repeats)
+defaults write -g TSMLanguageIndicatorEnabled -bool false # No input language bubble when a text field gets focus (takes effect after logging in again)
 
 # True Tone is switched on/off by configs/yabai/sync-true-tone.js depending on external displays
 

@@ -143,7 +143,9 @@ flowchart LR
 - `configs/launcher/install.sh` builds a release, assembles `~/Applications/Launcher.app` (`LSUIElement`, bundle id
   `local.dotfiles.launcher`), signs it with `yabai-cert`, writes the LaunchAgent and restarts it. It prints each
   step and stops with an error when the certificate is missing.
-- The LaunchAgent (`~/Library/LaunchAgents/local.dotfiles.launcher.plist`) has RunAtLoad and KeepAlive. Its PATH is
+- The LaunchAgent (`~/Library/LaunchAgents/local.dotfiles.launcher.plist`) has RunAtLoad, KeepAlive and ProcessType
+  Interactive: without it launchd throttles the launcher as a background job, so it lags while other programs keep
+  the CPU busy. Its PATH is
   `~/.local/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin`, and stdout and
   stderr go to `~/Library/Logs/launcher.log`.
 - dotbot links `~/.config/launcher/menu.json`, `~/.config/launcher/providers/` and `~/.config/design/tokens.json`.

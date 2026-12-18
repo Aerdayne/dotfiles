@@ -73,6 +73,8 @@ cat >"$agent" <<END
   <true/>
   <key>KeepAlive</key>
   <true/>
+  <key>ProcessType</key>
+  <string>Interactive</string>
   <key>EnvironmentVariables</key>
   <dict>
     <key>PATH</key>
