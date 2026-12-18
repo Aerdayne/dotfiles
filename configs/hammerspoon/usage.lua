@@ -170,17 +170,21 @@ local function claudeModel(account)
         end
     end
 
-    if live and (not usageTime or liveTime > usageTime) then
+    if live then
         for index, kind in ipairs({ "session", "weekly_all" }) do
             local value = live[CLAUDE_LIVE[kind]]
-            if type(value) == "table" and value.used_percentage then
+            if type(value) == "table" and value.used_percentage and not (value.resets_at and value.resets_at <= now()) then
                 local row = byKind[kind]
                 if not row then
                     row = { label = CLAUDE_KINDS[kind], window = CLAUDE_WINDOWS[kind] }
                     table.insert(rows, math.min(index, #rows + 1), row)
                     byKind[kind] = row
                 end
-                row.percent, row.resetsAt = value.used_percentage, value.resets_at
+                local sameWindow = not row.resetsAt or row.resetsAt == value.resets_at
+                local laterWindow = row.resetsAt and value.resets_at and value.resets_at > row.resetsAt
+                if (sameWindow and value.used_percentage >= (row.percent or 0)) or laterWindow then
+                    row.percent, row.resetsAt = value.used_percentage, value.resets_at
+                end
             end
         end
     end
