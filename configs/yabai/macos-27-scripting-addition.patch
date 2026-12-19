@@ -699,3 +699,15 @@ index c6db946..d776fb4 100644
      } else {
          SLSRegisterConnectionNotifyProc(g_connection, connection_handler, 1204, NULL);
      }
+diff --git a/src/window_manager.c b/src/window_manager.c
+index 4c26614..7b35bc4 100644
+--- a/src/window_manager.c
++++ b/src/window_manager.c
+@@ -2562,6 +2562,7 @@ static void window_manager_validate_windows_on_space(struct window_manager *wm,
+         if (!found) {
+             struct window *window = window_manager_find_window(wm, view_window_list[i]);
+             if (!window) continue;
++            if (window_space(window->id) == view->sid) continue;
+ 
+             //
+             // @cleanup
