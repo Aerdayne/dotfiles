@@ -28,8 +28,9 @@ bare one. So `open-window.sh` starts herdr with Homebrew's folders added to that
 here applies once the herdr server starts again.
 
 Each Claude agent in the sidebar shows its task (the terminal title Claude Code sets), then a bar of its context
-against the point where it compacts, the size, and the model and effort. The size is green, yellow from 250k
-tokens and red from 400k, as in the status line, which reports these values. The `~` folder is left out.
+against the point where it compacts, the size, and the model and effort. The size goes from green to yellow at
+62.5% of that point and to red at it, in the status line's colours (which reports these values), with one colour
+per eighth. The `~` folder is left out.
 
 An agent can open a pane next to its own and hand work to another agent there, such as Codex from Claude Code,
 where you can watch it and type into it: the `running-agents-in-panes` skill in `configs/agents/skills`.

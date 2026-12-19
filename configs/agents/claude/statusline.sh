@@ -85,8 +85,9 @@ herdr_state=$cache_dir/herdr-$(printf '%s' "${HERDR_PANE_ID:-}" | tr -c 'A-Za-z0
 if [ "${1:-}" = "--herdr-clear" ]; then
   if [ -n "${HERDR_PANE_ID:-}" ]; then
     rm -f "$herdr_state"
-    "${HERDR_BIN_PATH:-herdr}" pane report-metadata "$HERDR_PANE_ID" --source custom:claude-statusline \
-      --clear-token model --clear-token context --clear-token context_warn --clear-token context_high >/dev/null 2>&1
+    set -- pane report-metadata "$HERDR_PANE_ID" --source custom:claude-statusline --clear-token model
+    for step in 0 1 2 3 4 5 6 7 8; do set -- "$@" --clear-token "context_$step"; done
+    "${HERDR_BIN_PATH:-herdr}" "$@" >/dev/null 2>&1
   fi
   exit 0
 fi
@@ -106,8 +107,8 @@ if [ -n "${HERDR_PANE_ID:-}" ] && [ -n "${HERDR_SOCKET_PATH:-}" ]; then
     | [
         ((.model.display_name // "" | ascii_downcase | split(" ") | .[0] // "")
           + (if .effort.level then " " + .effort.level else "" end)),
-        (if $used == null then "" elif $used >= 400000 then "context_high" elif $used >= 250000 then "context_warn"
-          else "context" end),
+        (if $used == null then ""
+          else "context_\([[(.context_window.used_percentage // 0) / 12.5 | floor, 0] | max, 8] | min)" end),
         (if $used == null then ""
           else ([range(0; $filled)] | map("━") | join("")) + ([range($filled; 10)] | map("─") | join(""))
             + " \(($used / 1000) | round)k" end)
@@ -118,8 +119,8 @@ if [ -n "${HERDR_PANE_ID:-}" ] && [ -n "${HERDR_SOCKET_PATH:-}" ]; then
     level=$(printf '%s' "$herdr_report" | cut -f2)
     size=$(printf '%s' "$herdr_report" | cut -f3)
     set -- pane report-metadata "$HERDR_PANE_ID" --source custom:claude-statusline --token "model=$model"
-    for token in context context_warn context_high; do
-      if [ "$token" = "$level" ]; then set -- "$@" --token "$token=$size"; else set -- "$@" --clear-token "$token"; fi
+    for step in 0 1 2 3 4 5 6 7 8; do
+      if [ "context_$step" = "$level" ]; then set -- "$@" --token "context_$step=$size"; else set -- "$@" --clear-token "context_$step"; fi
     done
     "${HERDR_BIN_PATH:-herdr}" "$@" >/dev/null 2>&1 &
   fi
@@ -207,7 +208,7 @@ printf '%s' "$input" | jq -r --arg branch "$branch" --arg account "$account" --a
         else (.current_usage | if . == null then null
               else ((.input_tokens // 0) + (.cache_creation_input_tokens // 0) + (.cache_read_input_tokens // 0)) end) as $used
           | (.used_percentage | round) as $p
-          | (if $used then grad($used; 250000; 400000) else color($p) end) as $fg
+          | grad($p; 62.5; 100) as $fg
           | bar($p; $fg) + " " + $fg + "\($p)%" + plain
             + (if $used then " " + dim("\($used | thousands)"
                 + (if $p > 0 then " of \(($used * 100 / $p / 100000 | round) * 100000 | thousands)" else "" end))

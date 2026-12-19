@@ -20,9 +20,15 @@ rows = [
 claude = [
   ["state_icon", "terminal_title_stripped"],
   [
-    { token = "$context", fg = "#96d296" },
-    { token = "$context_warn", fg = "#d7c37d" },
-    { token = "$context_high", fg = "#e19696" },
+    { token = "$context_0", fg = "#9dd194" },
+    { token = "$context_1", fg = "#aace8f" },
+    { token = "$context_2", fg = "#b7cb8a" },
+    { token = "$context_3", fg = "#c4c885" },
+    { token = "$context_4", fg = "#d1c580" },
+    { token = "$context_5", fg = "#d9bc81" },
+    { token = "$context_6", fg = "#dcad8a" },
+    { token = "$context_7", fg = "#df9e92" },
+    { token = "$context_8", fg = "#e19696" },
     { token = "$model", dim = true },
   ],
   ["machine", { token = "workspace", rules = [{ equals = "~", hide = true }] }, "tab"],
