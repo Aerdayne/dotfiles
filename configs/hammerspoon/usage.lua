@@ -294,6 +294,21 @@ local function codexModel(account)
         for id, snapshot in pairs(result.limits.rateLimitsByLimitId or {}) do
             if id ~= limits.limitId and type(snapshot) == "table" then codexWindows(rows, snapshot, snapshot.limitName or id) end
         end
+        local banked = result.limits.rateLimitResetCredits
+        if type(banked) == "table" then
+            if math.type(banked.availableCount) == nil then
+                problem = { text = "Codex's reset credit answer has no count." }
+            elseif banked.availableCount > 0 then
+                local first
+                for _, credit in ipairs(type(banked.credits) == "table" and banked.credits or {}) do
+                    if credit.status == "available" and type(credit.expiresAt) == "number" then
+                        first = math.min(first or credit.expiresAt, credit.expiresAt)
+                    end
+                end
+                rows[#rows + 1] = { label = "Banked resets",
+                    text = string.format("%d", banked.availableCount) .. (first and (" · first expires " .. when(first)) or "") }
+            end
+        end
         local credits = limits.credits
         if type(credits) == "table" and credits.hasCredits then
             rows[#rows + 1] = { label = "Credits", text = credits.unlimited and "Unlimited" or tostring(credits.balance) }

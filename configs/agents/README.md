@@ -113,7 +113,7 @@ It shows the account, model and effort, folder and branch, pull request, context
 a gateway spend limit, the prompt cache, the session's cost at API list prices (not what a subscription pays),
 changed lines and duration. Claude Code doesn't give status line scripts the amount spent on usage credits, so the
 script reads it from the undocumented address `/usage` uses: at most once every 3 minutes, with a 30-minute pause
-after a failure and the wait Anthropic asks for after HTTP 429, cached in `~/.cache/claude-statusline/`. It reads the
+after a failure other than being offline and the wait Anthropic asks for after HTTP 429, cached in `~/.cache/claude-statusline/`. It reads the
 Claude Code login token (macOS Keychain or `~/.claude/.credentials.json`), sends it only to `api.anthropic.com`, and
 doesn't send it once it has expired; `state.json` there records how the last try went. Each update also saves the
 5-hour and weekly limits to `live.json` there, for the usage item in the menu bar (`configs/hammerspoon`), which runs

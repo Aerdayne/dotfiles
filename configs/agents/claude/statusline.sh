@@ -71,6 +71,7 @@ refresh_usage() {
     "$result" "$http" "${expires_at:-0}" "$now" >"$cache_dir/state.json"
   case $result in
     ok|signed-out|expired) rm -f "$cache_dir/failed" ;;
+    offline) ;;
     *) touch "$cache_dir/failed" ;;
   esac
 }

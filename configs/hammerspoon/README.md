@@ -24,7 +24,7 @@ Shortcuts that aren't in any menu, such as a web app's own or VS Code commands t
 
 A tool that isn't signed in on this Mac stays out of the menu bar: the menu names it in its last line, and it is asked again every 30 minutes (or on Refresh now) until it is signed in. With nothing signed in, the item isn't shown at all.
 
-Clicking shows every limit with its reset time, extra usage and credits; a row opens the tool's usage page. The tick on a bar marks how much of that window has passed: a bar past its tick runs out before the reset if use goes on at the same rate. Refresh now asks all three again.
+Clicking shows every limit with its reset time, extra usage, credits and Codex's banked resets; a row opens the tool's usage page. The tick on a bar marks how much of that window has passed: a bar past its tick runs out before the reset if use goes on at the same rate. Refresh now asks all three again.
 
 Where the numbers come from:
 
