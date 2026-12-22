@@ -11,6 +11,13 @@ public enum ItemAction: Equatable {
     case menu(ProviderMenu)
 }
 
+public enum DetailBlock: Equatable {
+    case heading(String)
+    case label(title: String, text: String)
+    case meter(title: String, text: String, value: Double)
+    case separator
+}
+
 public struct ProviderItem: Equatable {
     public var title: String
     public var subtitle: String?
@@ -18,6 +25,7 @@ public struct ProviderItem: Equatable {
     public var tone: String?
     public var action: ItemAction
     public var alt: Action?
+    public var detail: [DetailBlock]?
 }
 
 public struct ProviderOutput: Equatable {
@@ -125,16 +133,49 @@ public enum Provider {
                     throw ProviderParseError(reason: "\(position): alt \(error.reason)")
                 }
             }
+            var detail: [DetailBlock]?
+            if let rawDetail = fields["detail"] {
+                guard let blocks = rawDetail as? [[String: Any]] else { throw ProviderParseError(reason: "\(position): detail must be a list of objects") }
+                detail = try blocks.enumerated().map { try parseDetailBlock($1, position: "\(position).detail[\($0)]") }
+            }
             items.append(ProviderItem(
                 title: title,
                 subtitle: try optionalString("subtitle"),
                 icon: try optionalString("icon"),
                 tone: try optionalString("tone"),
                 action: action,
-                alt: alt
+                alt: alt,
+                detail: detail
             ))
         }
         return ProviderOutput(items: items, cacheSeconds: cacheSeconds)
+    }
+
+    private static func parseDetailBlock(_ fields: [String: Any], position: String) throws -> DetailBlock {
+        let kinds = ["heading", "label", "meter", "separator"]
+        let present = kinds.filter { fields[$0] != nil }
+        guard present.count == 1, let kind = present.first else {
+            throw ProviderParseError(reason: "\(position): needs exactly one of heading, label, meter or separator")
+        }
+        func string(_ field: String) throws -> String {
+            guard let raw = fields[field] else { throw ProviderParseError(reason: "\(position): \(kind) needs \(field)") }
+            guard let text = raw as? String else { throw ProviderParseError(reason: "\(position): \(field) must be a string") }
+            return text
+        }
+        switch kind {
+        case "heading":
+            return .heading(try string("heading"))
+        case "label":
+            return .label(title: try string("label"), text: try string("text"))
+        case "meter":
+            guard let number = fields["value"] as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID(), (0...1).contains(number.doubleValue) else {
+                throw ProviderParseError(reason: "\(position): value must be a number from 0 to 1")
+            }
+            return .meter(title: try string("meter"), text: try string("text"), value: number.doubleValue)
+        default:
+            guard fields["separator"] as? Bool == true else { throw ProviderParseError(reason: "\(position): separator must be true") }
+            return .separator
+        }
     }
 
     public static func run(

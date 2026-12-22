@@ -140,7 +140,12 @@ private func document(_ entries: String) -> String {
     let withRun = try failure(document(#"{ "id": "a", "label": "A", "builtin": "color-picker", "run": "true" }"#))
     #expect(withRun.description.contains("both a menu and an action"))
     let unknown = try failure(document(#"{ "id": "a", "label": "A", "builtin": "nothing" }"#))
-    #expect(unknown.description.contains("apps, clipboard or color-picker"))
+    #expect(unknown.description.contains("apps, clipboard, system-info or color-picker"))
+}
+
+@Test func systemInfoIsABuiltinMenu() throws {
+    let menu = try parse(document(#"{ "id": "info", "label": "System info", "builtin": "system-info" }"#))
+    #expect(menu.entries[0].kind == .menu(.builtin(.systemInfo)))
 }
 
 @Test func malformedJSONReportsFileLineAndReason() throws {

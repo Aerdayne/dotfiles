@@ -106,6 +106,11 @@ final class Launcher: NSObject, NSApplicationDelegate, NSTextFieldDelegate {
     private var menuWatcher: FolderWatcher?
     private var hotKey: EventHotKeyRef?
     private var toggleRecheck: Timer?
+    private var cpuBaseline: (ticks: [CPUTicks], date: Date)?
+    private var systemStorage: (reading: StorageReading, date: Date)?
+    private var isReadingStorage = false
+    private var machineFacts: MachineFacts?
+    private var systemInfoItems: [ProviderItem] = []
     private var colorSampler: NSColorSampler?
 
     private static let relativeTime: RelativeDateTimeFormatter = {
@@ -250,6 +255,7 @@ final class Launcher: NSObject, NSApplicationDelegate, NSTextFieldDelegate {
         let visible = screen.visibleFrame
         panelTop = visible.maxY - visible.height * 0.15
         panelLeft = visible.midX - PanelContentView.width / 2
+        takeCPUBaseline()
         present(rowsChanged: true)
         panel.makeKeyAndOrderFront(nil)
         panel.makeFirstResponder(content.field)
@@ -257,6 +263,8 @@ final class Launcher: NSObject, NSApplicationDelegate, NSTextFieldDelegate {
         toggleRecheck = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
             self?.toggleCheckDates.removeAll()
             self?.refreshToggleChecks()
+            guard let self else { return }
+            if self.isShowingSystemInfo { self.readSystemInfo() } else { self.takeCPUBaseline() }
         }
         toggleRecheck?.tolerance = 0.1
     }
@@ -383,6 +391,9 @@ final class Launcher: NSObject, NSApplicationDelegate, NSTextFieldDelegate {
             queryStates[id] = QueryState()
         } else if let key = currentKey {
             startProviderIfStale(key)
+        } else if isShowingSystemInfo {
+            systemStorage = nil
+            readSystemInfo()
         }
         reloadRows()
         refreshToggleChecks()
@@ -408,6 +419,63 @@ final class Launcher: NSObject, NSApplicationDelegate, NSTextFieldDelegate {
         if banner?.isPersistent == false { banner = nil }
         reloadRows()
         refreshToggleChecks()
+    }
+
+    private var isShowingSystemInfo: Bool {
+        guard openedMenus.isEmpty, let id = currentMenuId, case .menu(.builtin(.systemInfo))? = entryById[id]?.kind else { return false }
+        return true
+    }
+
+    private func takeCPUBaseline() {
+        do {
+            cpuBaseline = (try SystemReadings.cpuTicks(), Date())
+        } catch {
+            fail("System info couldn't read the CPU: \(error)", retry: nil)
+        }
+    }
+
+    private func readSystemInfo() {
+        let now = Date()
+        do {
+            let ticks = try SystemReadings.cpuTicks()
+            var cores: [Double]?
+            if let baseline = cpuBaseline, now.timeIntervalSince(baseline.date) >= 0.2 {
+                cores = try SystemInfo.shares(from: baseline.ticks, to: ticks)
+                cpuBaseline = (ticks, now)
+            } else {
+                if cpuBaseline == nil { cpuBaseline = (ticks, now) }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in
+                    guard let self, self.panel.isVisible, self.isShowingSystemInfo else { return }
+                    self.readSystemInfo()
+                }
+            }
+            if systemStorage == nil {
+                systemStorage = (try SystemReadings.storage(), now)
+            } else if let storage = systemStorage, now.timeIntervalSince(storage.date) >= 10, !isReadingStorage {
+                isReadingStorage = true
+                DispatchQueue.global(qos: .utility).async {
+                    let result = Result { try SystemReadings.storage() }
+                    DispatchQueue.main.async { [weak self] in
+                        guard let self else { return }
+                        self.isReadingStorage = false
+                        switch result {
+                        case .success(let reading): self.systemStorage = (reading, Date())
+                        case .failure(let error): self.fail("System info couldn't read the startup disk: \(error)", retry: nil)
+                        }
+                    }
+                }
+            }
+            if machineFacts == nil { machineFacts = try SystemReadings.facts() }
+            let reading = SystemReading(
+                cores: cores, loadAverage: try SystemReadings.loadAverage(), memory: try SystemReadings.memory(), storage: systemStorage!.reading,
+                battery: try SystemReadings.battery(), bootDate: try SystemReadings.bootDate()
+            )
+            systemInfoItems = SystemInfo.items(reading, facts: machineFacts!, now: now, timeZone: .current)
+        } catch {
+            fail("System info couldn't be read: \(error)", retry: nil)
+            return
+        }
+        reloadRows(keepingSelection: true)
     }
 
     private func startProviderIfStale(_ key: ProviderKey) {
@@ -456,6 +524,11 @@ final class Launcher: NSObject, NSApplicationDelegate, NSTextFieldDelegate {
             sources = copies.map(RowSource.copy) + [.clearHistory]
             candidates = (copies.map { clipTitle($0) } + ["Clear clipboard history"]).enumerated().map {
                 SearchCandidate(kind: .other, label: $1, depth: depth, order: $0)
+            }
+        case .menu(.builtin(.systemInfo))?:
+            sources = systemInfoItems.map(RowSource.item)
+            candidates = systemInfoItems.enumerated().map {
+                SearchCandidate(kind: .other, label: $1.title, subtitle: $1.subtitle ?? "", depth: depth, order: $0)
             }
         case .menu(.provider(let name))?:
             if let entry = queryEntry {
@@ -554,6 +627,11 @@ final class Launcher: NSObject, NSApplicationDelegate, NSTextFieldDelegate {
             screen.providerFooter = providersDirectory.path.replacingOccurrences(of: home.path, with: "~") + "/" + (currentKey?.name ?? entryName)
         }
         if shown.indices.contains(selection), case .copy(let entry) = shown[selection] { screen.preview = preview(of: entry) }
+        if shown.contains(where: { if case .item(let item) = $0 { item.detail != nil } else { false } }) {
+            var blocks: [DetailBlock] = []
+            if shown.indices.contains(selection), case .item(let item) = shown[selection] { blocks = item.detail ?? [] }
+            screen.detail = (blocks, rows.indices.contains(selection) ? rows[selection].tone : "app")
+        }
         let height = content.apply(screen, rowsChanged: rowsChanged)
         panel.setFrame(NSRect(x: panelLeft, y: panelTop - height, width: PanelContentView.width, height: height), display: true)
         panel.invalidateShadow()
@@ -726,6 +804,8 @@ final class Launcher: NSObject, NSApplicationDelegate, NSTextFieldDelegate {
                 if detail.isEmpty { detail = "\(count) entr\(count == 1 ? "y" : "ies")" }
             case .builtin(.apps):
                 if detail.isEmpty { detail = "\(apps.count) app\(apps.count == 1 ? "" : "s")" }
+            case .builtin(.systemInfo):
+                break
             case .builtin(.clipboard):
                 if detail.isEmpty { detail = "\(clipboard.entries.count) \(clipboard.entries.count == 1 ? "copy" : "copies")" }
             case .provider(let name):

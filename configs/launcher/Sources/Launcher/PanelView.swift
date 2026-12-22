@@ -1,5 +1,6 @@
 import AppKit
 import Design
+import LauncherCore
 import UniformTypeIdentifiers
 
 enum RowIcon {
@@ -47,6 +48,7 @@ struct Screen {
     var isAltHeld = false
     var emptyState: (title: String, text: String)?
     var preview: Preview?
+    var detail: (blocks: [DetailBlock], tone: String)?
     var banner: Banner?
     var retryLabel: String?
     var providerFooter: String?
@@ -243,6 +245,64 @@ final class PreviewView: NSView {
     }
 }
 
+final class DetailPaneView: NSView {
+    static let padding: CGFloat = 14
+    var blocks: [DetailBlock] = []
+    var tone = "app"
+
+    override var isFlipped: Bool { true }
+
+    static func height(of block: DetailBlock) -> CGFloat {
+        switch block {
+        case .heading: 28
+        case .label: 24
+        case .meter: 38
+        case .separator: 13
+        }
+    }
+
+    static func height(for blocks: [DetailBlock]) -> CGFloat {
+        blocks.map(height(of:)).reduce(0, +) + padding * 2
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        Theme.color(.line).setFill()
+        NSRect(x: 0, y: 0, width: 1, height: bounds.height).fill()
+        let left: CGFloat = 16
+        let width = bounds.width - 32
+        var y = DetailPaneView.padding
+        func pair(_ title: String, _ text: String, titleColor: NSColor, textColor: NSColor, midY: CGFloat) {
+            let value = attributed(text, font: Theme.font(.body), color: textColor)
+            let valueWidth = min(ceil(value.size().width), width * 0.6)
+            value.drawTruncated(x: left + width - valueWidth, midY: midY, width: valueWidth)
+            attributed(title, font: Theme.font(.body), color: titleColor).drawTruncated(x: left, midY: midY, width: width - valueWidth - 12)
+        }
+        for block in blocks {
+            let height = DetailPaneView.height(of: block)
+            switch block {
+            case .heading(let text):
+                attributed(text, font: Theme.font(.small, weight: .semibold), color: Theme.color(.muted)).drawTruncated(x: left, midY: y + height - 10, width: width)
+            case .label(let title, let text):
+                pair(title, text, titleColor: Theme.color(.muted), textColor: Theme.color(.fg), midY: y + height / 2)
+            case .meter(let title, let text, let value):
+                pair(title, text, titleColor: Theme.color(.fg), textColor: Theme.color(.muted), midY: y + 10)
+                let track = NSRect(x: left, y: y + 23, width: width, height: 6)
+                Theme.color(.selection).setFill()
+                NSBezierPath(roundedRect: track, xRadius: 3, yRadius: 3).fill()
+                let filled = track.width * min(max(value, 0), 1)
+                if filled > 0 {
+                    Theme.toneColor(tone).setFill()
+                    NSBezierPath(roundedRect: NSRect(x: left, y: track.minY, width: max(filled, 6), height: 6), xRadius: 3, yRadius: 3).fill()
+                }
+            case .separator:
+                Theme.color(.line).setFill()
+                NSRect(x: left, y: y + 6, width: width, height: 1).fill()
+            }
+            y += height
+        }
+    }
+}
+
 final class FooterView: NSView {
     static let height: CGFloat = 37
     var screen = Screen()
@@ -316,12 +376,14 @@ final class PanelContentView: NSView, NSTableViewDataSource, NSTableViewDelegate
     static let fieldHeight: CGFloat = 56
     static let listLimit: CGFloat = 364
     static let previewListWidth: CGFloat = 330
+    static let detailListWidth: CGFloat = 400
 
     let field = NSTextField()
     let scrollView = OverlayScrollView()
     let tableView = NSTableView()
     let emptyState = EmptyStateView()
     let previewView = PreviewView()
+    let detailView = DetailPaneView()
     let footerView = FooterView()
     var screen = Screen()
     var onClick: ((Int) -> Void)?
@@ -369,6 +431,7 @@ final class PanelContentView: NSView, NSTableViewDataSource, NSTableViewDelegate
         addSubview(scrollView)
         addSubview(emptyState)
         addSubview(previewView)
+        addSubview(detailView)
         addSubview(footerView)
     }
 
@@ -406,10 +469,12 @@ final class PanelContentView: NSView, NSTableViewDataSource, NSTableViewDelegate
 
         var listWidth = PanelContentView.width
         if screen.preview != nil { listWidth = PanelContentView.previewListWidth }
+        if screen.detail != nil { listWidth = PanelContentView.detailListWidth }
         var bodyHeight: CGFloat = 0
         if !screen.rows.isEmpty {
             bodyHeight = min(CGFloat(screen.rows.count) * RowCell.height + 12, PanelContentView.listLimit)
             if screen.preview != nil { bodyHeight = max(bodyHeight, 230) }
+            if let detail = screen.detail { bodyHeight = min(max(bodyHeight, DetailPaneView.height(for: detail.blocks)), PanelContentView.listLimit) }
         } else if screen.emptyState != nil {
             bodyHeight = 96
         }
@@ -429,6 +494,11 @@ final class PanelContentView: NSView, NSTableViewDataSource, NSTableViewDelegate
         previewView.preview = screen.preview
         previewView.frame = NSRect(x: listWidth, y: bodyY, width: PanelContentView.width - listWidth, height: bodyHeight)
         previewView.needsDisplay = true
+        detailView.isHidden = screen.detail == nil
+        detailView.blocks = screen.detail?.blocks ?? []
+        detailView.tone = screen.detail?.tone ?? "app"
+        detailView.frame = previewView.frame
+        detailView.needsDisplay = true
 
         var bottom = PanelContentView.fieldHeight
         if bodyHeight > 0 { bottom = bodyY + bodyHeight }

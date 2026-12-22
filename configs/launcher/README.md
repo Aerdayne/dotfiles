@@ -4,8 +4,9 @@ A launcher on cmd + space: an AppKit app that finds apps, runs the actions of a 
 fills menus from small provider scripts. `specs/first-version.md` is the spec and has every decision, and
 `specs/first-integrations.md` adds processes, system info, Obsidian notes, CleanShot, JSON formatting, Remove
 paywall, the OrbStack toggle and the colour picker, `specs/file-search.md` adds file search with query menus
-and menus opened from items, and `specs/settings-search.md` adds System Settings panes and their options to the
-search; this file says where things are and how to use them.
+and menus opened from items, `specs/settings-search.md` adds System Settings panes and their options to the
+search, and `specs/system-info.md` makes System info live and adds item details; this file says where things are
+and how to use them.
 
 ## Files
 
@@ -47,8 +48,8 @@ the plugin path the script passes, because only the Command Line Tools are insta
 "Edit launcher menu" in the Dotfiles menu opens `menu.json`. The file allows comments and trailing commas, and is
 reloaded when it is saved. On an error, the previous menu stays and the panel shows the file, line and reason in its
 error bar until the file loads again. An entry needs a dotted `id` whose parent comes earlier, a `label`, and either
-`run` or `"builtin": "color-picker"` (an action), or children, a `provider` or the `apps` or `clipboard`
-`builtin` (a menu). An unknown SF Symbol in `icon` is an error.
+`run` or `"builtin": "color-picker"` (an action), or children, a `provider` or the `apps`, `clipboard` or
+`system-info` `builtin` (a menu). An unknown SF Symbol in `icon` is an error.
 The fields are in the spec's "Menu file" section.
 
 ## Providers
@@ -56,7 +57,9 @@ The fields are in the spec's "Menu file" section.
 A provider is an executable in `providers/` that prints `{"items": [...], "cache": 60}` on stdout when its menu
 opens. It gets no arguments, the typed text in a menu with `"query": true`, or the `arguments` of the item that
 opened its menu. Each item has a `title` and exactly one of `run`, `open`, `copy`, `paste` or `provider`, and may
-have `subtitle`, `icon`, `tone`, `label`, `alt` and, with `provider`, `arguments`. It is stopped after 10 s. The
+have `subtitle`, `icon`, `tone`, `label`, `alt`, `detail` and, with `provider`, `arguments`. `detail` is a list
+of blocks shown right of the list while the item is selected: `{"heading": "Disk"}`, `{"label": "Used", "text":
+"428 GB"}`, `{"meter": "Used", "text": "43%", "value": 0.43}` or `{"separator": true}`. It is stopped after 10 s. The
 format and the failure messages are in the spec's "Providers" section and in `specs/file-search.md`. To try one by
 hand: `./configs/launcher/providers/windows | jq .`
 
@@ -72,8 +75,10 @@ Run after an install, on this Mac:
 - [ ] A failing action ("Move window to a new desktop" on a space that can't be created, or any command that exits
       with an error) shows the error bar, and Retry runs it again.
 - [ ] Each provider menu loads: Windows, herdr agents, Chrome Tabs, History and Bookmarks, VS Code projects,
-      GitHub Review requests, My pull requests and Notifications, Processes By CPU and By memory, System info and
-      Obsidian notes. A broken one shows "couldn't load" and Retry.
+      GitHub Review requests, My pull requests and Notifications, Processes By CPU and By memory, and Obsidian
+      notes. A broken one shows "couldn't load" and Retry.
+- [ ] System info shows CPU, Memory, Storage, Battery and Uptime, updating every second without flicker, and the
+      selected row's detail on the right; Storage reads "<used>/<total> GB - <available> GB available".
 - [ ] In Processes, Kill ends a process of your own (start `sleep 600` in a terminal and kill it).
 - [ ] CleanShot, Capture area starts a capture.
 - [ ] With `{"a":1}` copied, Format JSON copies it formatted and shows it in VS Code; with text that isn't JSON

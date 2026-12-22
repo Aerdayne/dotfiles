@@ -2,6 +2,7 @@ import Foundation
 
 public enum Builtin: String {
     case apps, clipboard
+    case systemInfo = "system-info"
 }
 
 public enum BuiltinAction: String {
@@ -182,7 +183,7 @@ public struct MenuFile {
                 builtin = Builtin(rawValue: text)
                 builtinAction = BuiltinAction(rawValue: text)
                 guard builtin != nil || builtinAction != nil else {
-                    throw fail("\(name): builtin must be apps, clipboard or color-picker, got \"\(text)\"")
+                    throw fail("\(name): builtin must be apps, clipboard, system-info or color-picker, got \"\(text)\"")
                 }
             }
 

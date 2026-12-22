@@ -84,7 +84,7 @@ Considered and rejected:
     process, both go through `osascript -e 'do shell script "..." with administrator privileges'` and are
     labelled "as admin".
   - Icon: the app for bundles in the app index folders, `macwindow` for other bundles, `gearshape` otherwise.
-- `system-info` rows, each copying its title on Enter:
+- `system-info` rows, each copying its title on Enter (replaced by a built-in menu in `specs/system-info.md`):
   - "CPU <average>%", subtitle "Average of <n> cores, busiest at <max>%".
   - "Memory <used> of <total>" in GB of 2^30 bytes, subtitle the percentage.
   - "Disk <free> free of <total>" for `/`, in GB of 10^9 bytes.

@@ -215,3 +215,28 @@ private let fixturesURL = URL(fileURLWithPath: #filePath)
         #expect(!output.items.isEmpty, "\(file.lastPathComponent) has no items")
     }
 }
+
+@Test func itemDetailLoadsEveryBlockKind() throws {
+    let output = try parse("""
+    { "items": [ { "title": "Disk", "copy": "Disk", "detail": [
+      { "heading": "Startup disk" },
+      { "label": "Used", "text": "428 GB" },
+      { "meter": "Used", "text": "43%", "value": 0.43 },
+      { "separator": true }
+    ] }, { "title": "Plain", "copy": "Plain" } ] }
+    """)
+    #expect(output.items[0].detail == [.heading("Startup disk"), .label(title: "Used", text: "428 GB"), .meter(title: "Used", text: "43%", value: 0.43), .separator])
+    #expect(output.items[1].detail == nil)
+}
+
+@Test func malformedDetailNamesItsPlace() throws {
+    func reason(_ detail: String) throws -> String {
+        try parseFailure(#"{ "items": [ { "title": "A", "copy": "a", "detail": \#(detail) } ] }"#).reason
+    }
+    #expect(try reason(#"{ "label": "Used" }"#) == "items[0]: detail must be a list of objects")
+    #expect(try reason(#"[ { "meter": "Used", "text": "x", "value": 1.5 } ]"#) == "items[0].detail[0]: value must be a number from 0 to 1")
+    #expect(try reason(#"[ { "separator": true }, { "label": "Used" } ]"#) == "items[0].detail[1]: label needs text")
+    #expect(try reason(#"[ { "heading": "A", "separator": true } ]"#) == "items[0].detail[0]: needs exactly one of heading, label, meter or separator")
+    #expect(try reason(#"[ { "separator": false } ]"#) == "items[0].detail[0]: separator must be true")
+    #expect(try reason(#"[ { "heading": 3 } ]"#) == "items[0].detail[0]: heading must be a string")
+}
