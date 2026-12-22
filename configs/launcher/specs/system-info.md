@@ -91,7 +91,8 @@ Measured on this Mac (Apple M5 Pro, 48 GB, macOS 27.2.1) on 2026-12-21:
     meter Charge; labels Status, Time remaining (or Time to full), Cycles.
   - `Up 11 d 3 h`, "Since 2026-12-10 16:49". Detail: labels Booted, macOS, Chip, Memory.
   - Memory in GB of 2^30 bytes with one decimal; storage in GB of 10^9 bytes, whole, as Finder counts.
-- `providers/system-info` and its recorded output are removed.
+- `providers/system-info` and its recorded output are removed, and `fastfetch` leaves the Brewfile ("let's remove
+  it"), as nothing else uses it.
 
 ## Left to the implementer
 
@@ -113,11 +114,6 @@ read.
    the off-screen harness, by hand.
 7. By hand on this Mac, in the README checklist: System info shows the five rows updating every second without
    flicker, and the detail of the selected row on the right.
-
-## Open questions
-
-- `fastfetch` stays in the Brewfile; nothing else in the repository uses it. Recommended: remove it once the new menu
-  has been used for a while.
 
 ## Out of scope
 
