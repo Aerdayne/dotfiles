@@ -42,10 +42,13 @@ refresh_usage() {
     result=signed-out
   elif [ "${expires_at:-0}" -le $(( now + 60 )) ]; then
     result=expired
+  elif version=$("$HOME/.local/bin/claude" --version 2>/dev/null | cut -d' ' -f1); [ -z "$version" ]; then
+    result=no-claude
   else
     http=$(printf 'Authorization: Bearer %s\n' "$token" \
       | curl -s -m 5 -o "$cache_dir/usage.tmp" -D "$cache_dir/headers.tmp" -w '%{http_code}' \
-        -H @- -H 'anthropic-beta: oauth-2025-04-20' https://api.anthropic.com/api/oauth/usage 2>/dev/null)
+        -H @- -H 'anthropic-beta: oauth-2025-04-20' -H "User-Agent: claude-cli/$version (external, cli)" -H 'x-app: cli' \
+        'https://api.anthropic.com/api/oauth/usage?cedar_ember=1' 2>/dev/null)
     case $http in
       200)
         if jq -e 'type == "object"' "$cache_dir/usage.tmp" >/dev/null 2>&1; then

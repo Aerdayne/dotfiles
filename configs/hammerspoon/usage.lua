@@ -189,6 +189,28 @@ local function claudeModel(account)
         end
     end
 
+    local banked = usage and usage.cedar_ember
+    if type(banked) == "table" then
+        if type(banked.grants) ~= "table" then
+            problem = { text = "Anthropic's reset answer has no grants list." }
+        else
+            local left, first = 0, nil
+            for _, grant in ipairs(banked.grants) do
+                if math.type(grant.resets_left) == nil then
+                    problem = { text = "Anthropic's reset answer has a grant with no count." }
+                elseif grant.resets_left > 0 then
+                    left = left + grant.resets_left
+                    local ends = isoTime(grant.ends_at)
+                    if ends then first = math.min(first or ends, ends) end
+                end
+            end
+            if left > 0 then
+                rows[#rows + 1] = { label = "Banked resets",
+                    text = string.format("%d", left) .. (first and (" · first expires " .. when(first)) or "") }
+            end
+        end
+    end
+
     local spend = usage and usage.spend
     local paying
     if type(spend) == "table" and spend.enabled and type(spend.used) == "table" and type(spend.limit) == "table" then
@@ -236,6 +258,8 @@ local function claudeModel(account)
             problem = { text = "Anthropic asked to wait (HTTP 429) at " .. when(state.checked_at) .. "." }
         elseif result == "offline" then
             problem = { text = "No connection to Anthropic at " .. when(state.checked_at) .. "." }
+        elseif result == "no-claude" then
+            problem = { text = "Can't read Claude Code's version from ~/.local/bin/claude." }
         elseif result == "error" then
             problem = { text = "Usage request failed (HTTP " .. tostring(state.http) .. ") at " .. when(state.checked_at) .. "." }
         end
