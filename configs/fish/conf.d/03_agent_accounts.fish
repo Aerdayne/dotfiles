@@ -2,7 +2,7 @@ function __agent_account --description 'The git account of the repository here, 
     set -l origin (git config --show-origin --get user.email 2>/dev/null | string split -f1 \t | string replace -r '^file:' '')
     if string match -q -- "$HOME/.config/git/accounts/*" "$origin"
         set -l name (path basename -- $origin)
-        if test "$name" != default
+        if test "$name" != default; and test "$name" != "$agent_main_account"
             echo $name
             return
         end

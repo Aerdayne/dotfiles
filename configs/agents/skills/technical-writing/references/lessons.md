@@ -52,6 +52,8 @@ quotations. A decision about one document belongs in that project's notes, not h
 - In a proposal, define tool-specific terms before relying on them, carry one case with real
   numbers, and state the change, its cost and what does not change.
 - When the reader restates a proposal wrongly, name each mismatch and show it on a worked example.
+- Apply the review checklist to short summary pages and to figure labels as well. A mechanical scan
+  for dashes and listed words let coined metaphors through, and the user rejected them.
 
 ## Diagrams
 

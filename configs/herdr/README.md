@@ -32,8 +32,9 @@ against the point where it compacts, the size, and the model and effort. The siz
 62.5% of that point and to red at it, in the status line's colours (which reports these values), with one colour
 per eighth. The `~` folder is left out.
 
-An agent can open a pane next to its own and hand work to another agent there, such as Codex from Claude Code,
-where you can watch it and type into it: the `running-agents-in-panes` skill in `configs/agents/skills`.
+An agent can open a pane next to its own for a handover to a fresh session, a big separate piece of work, or
+another harness such as Codex from Claude Code. You can watch it and type into it: the `running-agents-in-panes`
+skill in `configs/agents/skills`.
 
 The settings screen (⌃Z S) writes to `config.toml`, which is linked from here. Claude Code and Codex report each
 agent's state to herdr through a session-start hook. The hook entries are in `configs/agents` with `~` paths;

@@ -138,8 +138,13 @@ fi
 
 rate_limits=$(printf '%s' "$input" | jq -c '.rate_limits // empty' 2>/dev/null)
 if [ -n "$rate_limits" ]; then
-  mkdir -p "$cache_dir" && chmod 700 "$cache_dir" \
-    && printf '%s\n' "$rate_limits" >"$cache_dir/live.tmp.$$" && mv "$cache_dir/live.tmp.$$" "$cache_dir/live.json"
+  mkdir -p "$cache_dir" && chmod 700 "$cache_dir"
+  replied_at=$(tail -c 2000000 "$(printf '%s' "$input" | jq -r '.transcript_path // empty')" 2>/dev/null \
+    | grep '"type":"assistant"' | tail -n 1 | jq -r '.timestamp // empty' 2>/dev/null)
+  live=$cache_dir/live.tmp.$$
+  if [ -n "$replied_at" ] && printf '%s\n' "$rate_limits" >"$live" && touch -d "$replied_at" "$live"; then
+    if [ "$cache_dir/live.json" -nt "$live" ]; then rm -f "$live"; else mv "$live" "$cache_dir/live.json"; fi
+  fi
   if [ "$(age "$cache_dir/attempt")" -ge "$refresh_seconds" ] && [ "$(age "$cache_dir/failed")" -ge 1800 ]; then
     nohup "$0" --refresh-usage >/dev/null 2>&1 &
   fi

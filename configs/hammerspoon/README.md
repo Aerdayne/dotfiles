@@ -28,7 +28,7 @@ Clicking shows every limit with its reset time, extra usage, credits and the ban
 
 Where the numbers come from:
 
-- Claude: the status line (`configs/agents/claude/statusline.sh`) saves the limits Claude Code hands it on every update, so they change live during a session. Between sessions Hammerspoon runs `statusline.sh --refresh-usage` every 3 minutes, which asks Anthropic with Claude Code's own sign-in. That sign-in lasts a few hours and only Claude Code renews it, so after a break the item shows a slash until Claude Code runs again.
+- Claude: the status line (`configs/agents/claude/statusline.sh`) saves the limits Claude Code hands it, dated by the session's last reply, so they change live during a session. An idle session keeps redrawing the limits from its last reply, so whichever is newer counts, those or Anthropic's answer. Between sessions Hammerspoon runs `statusline.sh --refresh-usage` every 3 minutes, which asks Anthropic with Claude Code's own sign-in. That sign-in lasts a few hours and only Claude Code renews it, so after a break the item shows a slash until Claude Code runs again.
 - Codex: `codex app-server` answers `account/rateLimits/read` every 2 minutes. Codex renews its own sign-in.
 - Amp: `amp usage` every 5 minutes. It prints text, not JSON, so a change in its wording shows "Can't read amp usage output." instead of numbers.
 

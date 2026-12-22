@@ -9,6 +9,7 @@
     "defaultMode": "auto"
   },
   "model": "opus",
+  "outputStyle": "plain-replies",
   "advisorModel": "fable",
   "autoCompactWindow": 400000,
   "env": {

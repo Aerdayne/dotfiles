@@ -43,6 +43,7 @@ link "$here/bin/stack-cleanup" "$HOME/.local/bin/stack-cleanup"
 for claude in $(homes .claude); do
   link "$here/AGENTS.md" "$claude/CLAUDE.md"
   link "$here/claude/settings.json" "$claude/settings.json"
+  link "$here/claude/output-styles/plain-replies.md" "$claude/output-styles/plain-replies.md"
   for skill in "$here"/skills/*/; do
     if [ -d "$skill" ]; then link "${skill%/}" "$claude/skills/$(basename "$skill")"; fi
   done

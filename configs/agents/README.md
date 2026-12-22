@@ -16,6 +16,9 @@ Instructions, skills and settings for Claude Code, Codex and Amp that apply to e
   `/Library/Application Support/ClaudeCode/managed-settings.json` (admin rights), since Claude Code reads auto mode
   rules only from user, managed or `--settings` files. The commit hook refuses this file while it holds auto mode
   rules or a path inside a home folder.
+- `claude/output-styles/plain-replies.md` is linked into `~/.claude/output-styles/` and chosen by `outputStyle` in the
+  settings. Claude Code sends it with every request, so it repeats the few reply rules of `AGENTS.md` that sessions
+  kept missing. Subagents don't get it. A changed style applies to sessions started afterwards.
 - `codex/config.toml` holds Codex's base settings. Codex keeps its own state in `~/.codex/config.toml`, so that
   file can't be a link: `codex/apply-config.py` writes only the base keys into it and prints what changed
   (`--dry-run` only shows).
@@ -52,7 +55,8 @@ skill removed here stays in the Amp repository until it is deleted there.
 repository they start in (see `configs/git`): personal uses `~/.claude` and `~/.codex`, an account such as work
 uses `~/.claude-work` and `~/.codex-work`, each with its own login, history, memory, plugins and limits. The first
 start for a new account creates its folders and runs `install.sh`; sign in there once (`/login`, `codex login`).
-Setting `CLAUDE_CONFIG_DIR` or `CODEX_HOME` overrides the choice. On an employer's machine, use only its account.
+Setting `CLAUDE_CONFIG_DIR` or `CODEX_HOME` overrides the choice. On an employer's machine, use only its account:
+`set -U agent_main_account work`, run once there, makes work repositories use `~/.claude` and `~/.codex` too.
 
 ## Models and context
 
@@ -118,6 +122,6 @@ for banked limit resets (`?cedar_ember=1`), which Anthropic reports only to a re
 it sends Claude Code's user agent with the version of `~/.local/bin/claude`. It reads the
 Claude Code login token (macOS Keychain or `~/.claude/.credentials.json`), sends it only to `api.anthropic.com`, and
 doesn't send it once it has expired; `state.json` there records how the last try went. Each update also saves the
-5-hour and weekly limits to `live.json` there, for the usage item in the menu bar (`configs/hammerspoon`), which runs
+5-hour and weekly limits to `live.json` there, dated by the session's last reply, for the usage item in the menu bar (`configs/hammerspoon`), which runs
 the same refresh between sessions. Inside herdr it also gives herdr's sidebar
 the model, effort and context size, and clears them when the session ends.
