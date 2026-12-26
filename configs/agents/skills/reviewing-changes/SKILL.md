@@ -53,6 +53,9 @@ description: >-
 3. In Claude Code, use the `reviewer` subagent for each pass when it exists, and pass it the diff
    file path (it cannot run commands). Elsewhere, use a fresh session or subagent that has not seen
    the work. If neither is possible, do the passes in turn and report that the author reviewed.
+   For changes to security, money, concurrency or stored data, run the intent pass read-only on
+   another vendor's model than the one that wrote the change (from Claude Code: Codex). If none is
+   installed or has quota left, use the usual reviewer and say so.
 4. Confirm every finding in the code; one that does not hold goes under considered and dropped.
 5. Rank only defects the author can fix in this diff. Limits of the platform or of existing code
    get one line each, outside the ranking. Before raising a failure case (load, timing, a rare
