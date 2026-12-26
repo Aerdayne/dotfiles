@@ -54,6 +54,10 @@ sudo nvram StartupMute=%01
 #   defaults find #{word}
 
 defaults -currentHost write com.apple.controlcenter.plist BatteryShowPercentage -bool true # Enable battery percentage in menu bar
+# Fewer menu bar icons: these two stay in Control Center, and cmd+space opens configs/launcher instead of Spotlight
+defaults -currentHost write com.apple.controlcenter Bluetooth -int 8
+defaults -currentHost write com.apple.controlcenter NowPlaying -int 8
+defaults -currentHost write com.apple.Spotlight MenuItemHidden -int 1
 defaults write com.apple.dock mru-spaces -bool false # Disable auto rearrangement of spaces based on recency of their usage
 defaults write -g NSScrollViewRubberbanding -int 0 # Disable rubber scrolling
 defaults write -g AppleFontSmoothing -int 0 # Alacritty changelog: "`font.use_thin_strokes` config field; to use thin strokes on macOS, set `AppleFontSmoothing` to 0"
@@ -160,6 +164,7 @@ defaults write -g TSMLanguageIndicatorEnabled -bool false # No input language bu
 # MonitorControl: write the saved brightness back to monitors when they reconnect (dock, wake),
 # instead of showing the saved value while the monitor comes back at its own brightness
 defaults write app.monitorcontrol.MonitorControl startupAction -int 1
+defaults write app.monitorcontrol.MonitorControl menuIcon -int 3 # Menu bar icon only with an external display
 
 # Prevent sleep when connected to power
 sudo pmset -c displaysleep 0  # Never turn off display on charger
